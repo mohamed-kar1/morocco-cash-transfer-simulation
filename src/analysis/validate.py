@@ -17,6 +17,7 @@ SCENARIOS = {"S0", "S1", "S2", "S3"}
 KEY = ["run_id", "scenario_id", "month", "household_id"]
 MONTHS = 12
 EQUIV_TOLERANCE = 0.011  # arrondi à 2 décimales dans le fichier
+DISPOSABLE_TOLERANCE = 0.02  # somme de trois montants arrondis au centime
 
 
 def validate_simulation_results(sim: pd.DataFrame, pop: pd.DataFrame) -> None:
@@ -35,6 +36,8 @@ def validate_simulation_results(sim: pd.DataFrame, pop: pd.DataFrame) -> None:
         problems.append(f"mois hors de 1 à {MONTHS}")
     if (sim["household_weight"] <= 0).any():
         problems.append("household_weight non positif")
+    if (sim["consumption_outcome"] < 0).any():
+        problems.append("consumption_outcome négative : plancher à 0 exigé (Gini non défini sinon, D15)")
 
     months_per_hh = sim.groupby(["run_id", "scenario_id", "household_id"])["month"].nunique()
     if (months_per_hh != MONTHS).any():
@@ -56,6 +59,11 @@ def validate_simulation_results(sim: pd.DataFrame, pop: pd.DataFrame) -> None:
             problems.append(
                 "equiv_consumption_outcome != consumption_outcome / equivalence_factor (unités ou définition différentes ?)"
             )
+        expected_disp = (
+            sim["household_id"].map(ref["baseline_consumption"]) + sim["economic_shock"] + sim["transfer_amount"]
+        )
+        if ((sim["disposable_resources"] - expected_disp).abs() > DISPOSABLE_TOLERANCE).any():
+            problems.append("disposable_resources != baseline_consumption + economic_shock + transfer_amount (D15)")
         s0 = sim[sim["scenario_id"] == "S0"]
         if (s0["transfer_amount"] != 0).any():
             problems.append("S0 doit avoir des transferts nuls")

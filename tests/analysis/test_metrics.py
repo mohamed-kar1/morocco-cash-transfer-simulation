@@ -173,6 +173,29 @@ def test_validate_rejects_duplicates_and_bad_units(tiny):
         v.validate_simulation_results(bad_s0, pop)
 
 
+def test_validate_rejects_negative_consumption_and_broken_disposable_formula(tiny):
+    pop, sim = tiny
+    neg = sim.copy()
+    neg.loc[0, "consumption_outcome"] = -5.0
+    neg.loc[0, "equiv_consumption_outcome"] = -2.5
+    with pytest.raises(ValueError, match="négative"):
+        v.validate_simulation_results(neg, pop)
+    broken = sim.copy()
+    broken["disposable_resources"] += 50.0
+    with pytest.raises(ValueError, match="disposable_resources"):
+        v.validate_simulation_results(broken, pop)
+
+
+def test_validate_accepts_positive_shocks(tiny):
+    pop, sim = tiny
+    pos = sim.copy()
+    pos["economic_shock"] = 20.0  # gain positif : accepté par le contrat
+    pos["disposable_resources"] += 20.0
+    pos["consumption_outcome"] += 20.0
+    pos["equiv_consumption_outcome"] = pos["consumption_outcome"] / pos["household_id"].map({"A": 2, "B": 4})
+    v.validate_simulation_results(pos, pop)
+
+
 def test_validate_rejects_missing_months_and_columns(tiny):
     pop, sim = tiny
     with pytest.raises(ValueError, match="mois"):

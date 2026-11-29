@@ -25,7 +25,7 @@ outputs/           rapports générés (inspection/ : inspection et comparaison 
 ```
 
 ## Installation
-Python 3.11 ou plus récent.
+Testé avec Python 3.14.0 (Windows).
 ```
 python -m venv .venv
 source .venv/bin/activate        # Windows : .venv\Scripts\activate

@@ -84,10 +84,10 @@ Grain : une ligne = ménage x mois x scénario x réplication. Clé unique : `ru
 | `month` | entier | 1 à 12 | mois simulé |
 | `household_id` | texte | | même identifiant que `population.csv` |
 | `household_weight` | décimal | ménages représentés | copie de `population.csv` |
-| `economic_shock` | décimal | MAD par mois, négatif ou nul | identique dans les 4 scénarios d'une réplication |
+| `economic_shock` | décimal | MAD par mois ; négatif = perte, positif = gain (le signe n'est pas imposé) | identique dans les 4 scénarios d'une réplication |
 | `transfer_amount` | décimal | MAD par mois, >= 0 | transfert versé ce mois-là |
 | `disposable_resources` | décimal | MAD par mois | `baseline_consumption + economic_shock + transfer_amount` |
-| `consumption_outcome` | décimal | MAD par mois | consommation après choc et transfert |
+| `consumption_outcome` | décimal | MAD par mois | consommation après choc et transfert ; plancher à 0 (jamais négative) |
 | `equiv_consumption_outcome` | décimal | MAD par mois et par personne | `consumption_outcome / equivalence_factor` |
 | `eligible_baseline` | entier | 0 ou 1 | copie de `population.csv` |
 

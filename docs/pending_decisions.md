@@ -117,6 +117,15 @@ Propriétaire : P1 = Personne 1, P2 = Personne 2, P1+P2 = décision commune.
 - **Limite** : un ménage qui passe sous le seuil quelques mois sans l'être en moyenne n'est pas compté pauvre. Variante de sensibilité prévue : « pauvre au moins un mois » (D13).
 - **Arrondi** : les fichiers arrondissent chaque transfert au centime ; le contrôle du budget tolère au plus un demi-centime par transfert mensuel (`targeting.py`).
 
+### Réponses aux questions de Personne 2 (29 nov., `model_assumptions.md`)
+- **Q1, signe des chocs** : l'analyse n'impose pas le signe. « Négatif ou nul » venait de la mock ; le dictionnaire dit maintenant : négatif = perte, positif = gain. Exigences réelles, vérifiées par `validate.py` : `consumption_outcome` >= 0 (plancher à 0, sinon le Gini n'est pas défini) et `disposable_resources` = `baseline_consumption` + `economic_shock` + `transfer_amount`.
+- **Q2, S3 et les Vulnérables** : position de P1, à confirmer avec P2 (D10). Les Vulnérables ont un écart de pauvreté nul : en S3 ils ne reçoivent rien, donc S3 ne cible que les `Pauvre`. L'analyse le gère (couverture plus faible en S3 ; erreurs d'inclusion et d'exclusion mesurées contre les `Pauvre`, D16). Pour comparer les règles de répartition à ensemble éligible égal, S1 et S2 sont aussi rejoués avec l'éligibilité `Pauvre` seul (sensibilité D13 a). Une alternative (écart mesuré jusqu'à 1,5 fois le seuil) s'éloigne de la définition de l'écart de pauvreté et n'est pas retenue par P1.
+- **Q3, échelle du budget de la mock** : P2 fixe le montant (D9). Suggestion de P1 : appliquer aussi à la mock un budget pondéré, défini comme une fraction de la consommation annuelle pondérée de la population mock (environ 407,8 millions de MAD ; 1 % donnerait environ 4,08 millions), marqué `dev_placeholder`. Seule la fraction se transpose au vrai fichier (consommation annuelle pondérée environ 548,8 milliards de MAD ; 1 % donnerait environ 5,49 milliards). Le budget de la mock P1 en base « échantillon » (4 000 MAD par mois) n'est qu'un raccourci de fixture, pas une règle.
+- **Q4, seuils de pauvreté** : contrôle indépendant des données : appliqués à la dépense par personne, 4 667 et 4 312 redonnent exactement les 499 ménages `Pauvre` du HCP et les taux publiés (4,78 % national, 1,64 % urbain, 9,48 % rural). La lecture de la page HCP par P1 (23 nov.) reste à confirmer manuellement ; une vérification de P2 est bienvenue.
+- **Q5, dépôts séparés** : règle proposée : P2 récupère le contrat à chaque jalon (M2, M4, M5) ou dès que P1 le signale, et note le commit dans `SOURCE.md`. P1 pose un tag `contract-v1` sur le commit `34b1e5b` et ne modifie pas les colonnes sans changer de tag et prévenir P2. Contrôle du `population.csv` récupéré : 15 970 lignes et somme des poids 7 190 456.
+- **Q6, version de Python** : P1 tourne sur Python 3.14.0 (Windows), pas 3.12 : le commentaire de `requirements.txt` était faux et est corrigé. Mêmes versions de pandas, numpy et pytest. Les sorties seront comparées à l'intégration.
+- **Autre point** : `household_id` est du texte dans le contrat ; il s'écrit comme des chiffres dans le vrai fichier (`1`, `2`, ...) et comme `H001` dans la mock. À lire avec `dtype=str`.
+
 ---
 
 ## Journal des changements
@@ -127,3 +136,4 @@ Propriétaire : P1 = Personne 1, P2 = Personne 2, P1+P2 = décision commune.
 - 2026-11-25 : D12, D13, D14, D15 décidées (P1) ; D16 ajoutée et décidée. Contrat `population.csv` inchangé ; `person_weights.csv` (`coef_indiv`, somme 33 579 281) produit par `build_population.py`.
 - 2026-11-28 : fichier RGPH Individu (jamais utilisé, 307 Mo) supprimé du poste ; RGPH non versionné sur GitHub (volume), ENCDM 2014 versionnée ; `data_sources.md` et `data/raw/README.md` mis à jour.
 - 2026-11-26 : partie B écrite : `metrics.py`, `targeting.py`, `subgroups.py`, `export.py` avec leurs tests ; D17 décidée (P1).
+- 2026-11-29 : réponses aux questions Q1 à Q6 de Personne 2 ; `validate.py` exige `consumption_outcome` >= 0 et la formule de `disposable_resources` ; `requirements.txt` corrigé (Python 3.14.0).
