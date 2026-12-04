@@ -21,7 +21,7 @@ Propriétaire : P1 = Personne 1, P2 = Personne 2, P1+P2 = décision commune.
 | D7 | Règle des poids | P1 | Décidée (P1) |
 | D8 | Seuil d'âge de `children_count` | P1 | Décidée (P1) : moins de 15 ans |
 | D9 | Budget annuel commun | P2 (avec P1) | En attente |
-| D10 | Formules S2 et S3, planchers, plafonds | P2 (avec P1) | En attente |
+| D10 | Formules S2 et S3, planchers, plafonds | P2 (avec P1) | En attente ; valeurs provisoires chez P2 |
 | D11 | Chocs et réponse de consommation | P2 | En attente |
 | D12 | Règle des petits groupes | P1 | Décidée (P1) : seuil de 500 ménages non pondérés, groupes signalés et jamais supprimés |
 | D13 | Réplications et sensibilité | P1+P2 | Décidée (P1) pour la population et les métriques ; nombre de réplications et paramètres de simulation : P2 |
@@ -29,6 +29,7 @@ Propriétaire : P1 = Personne 1, P2 = Personne 2, P1+P2 = décision commune.
 | D15 | Format de `simulation_results.csv` (unités, grain, définitions) | P1+P2 | Décidée (P1) : convention exigée par l'analyse, à communiquer à P2 |
 | D16 | Référence du ciblage (bénéficiaires, couverture, erreurs d'inclusion et d'exclusion) | P1 | Décidée (P1) : référence = ménages `Pauvre` |
 | D17 | Base de temps et pondération des indicateurs de la partie B | P1 | Décidée (P1) : moyenne des 12 mois ; coût-efficacité en poids ménage x taille |
+| D18 | Interface entre les quatre agents (MCP proposé par P2) | P1+P2 | En attente de l'accord de P1 et du professeur |
 
 ---
 
@@ -65,6 +66,7 @@ Propriétaire : P1 = Personne 1, P2 = Personne 2, P1+P2 = décision commune.
 - **Contrôle** : les coupures observées dans les données (4 655 / 4 676 urbain, 4 310 / 4 317 rural) encadrent ces seuils ; appliqués à `DAM / taille`, ils donnent exactement 499 ménages pauvres, comme le drapeau `Pauvre` du HCP.
 - **Décision (23 nov., P1)** : seuil différencié par milieu, converti en mensuel par ÷ 12 (environ 389 et 359 MAD). Base de prix : MAD courants 2014 (D4).
 - **Confirmé (25 nov.)** : valeurs relues dans le texte de la page HCP (seuils 4 667 et 4 312 ; ligne alimentaire 2 331 ; vulnérabilité de 1 à 1,5 fois le seuil, soit 4 667 à 7 001 en urbain et 4 312 à 6 468 en rural). Appliqués à `equiv_consumption × 12` dans `population.csv`, ils redonnent exactement 499 pauvres et 1 998 pauvres ou vulnérables.
+- **Vérifié par P2 (4 déc.)** : les seuils 4 667 et 4 312 ont été vérifiés de façon indépendante sur hcp.ma. Ce point est clos.
 
 ### D6. Règle d'éligibilité (`eligible_baseline`)
 - **Constats** : `Pauvre` seul = 499 ménages (effectif faible pour S1 à S3) ; `Pauvre` + `Vulnérable` = 1 998 ménages.
@@ -84,6 +86,12 @@ Propriétaire : P1 = Personne 1, P2 = Personne 2, P1+P2 = décision commune.
 
 ### D10. Formules S2 et S3
 - **À décider** : S2 (fonction de la taille, minimum, maximum) ; S3 (écart de pauvreté, plancher, plafond, traitement des ménages au-dessus du seuil). Dépend de D5.
+- **État chez P2 (4 déc., valeurs `dev_placeholder`)** : S2 proportionnel à la taille du ménage ; S3 = écart de pauvreté comblé (taille du ménage x écart par personne), ménages au-dessus du seuil à zéro, réduit proportionnellement si le budget est dépassé. La confirmation de P2 à P1 sur Q2 est en attente.
+- **Conséquence pour l'analyse** : S3 ne cible que les 499 `Pauvre` et peut ne pas dépenser tout le budget (utilisation de 0,49 sur un essai non citable), alors que S1 et S2 le dépensent entièrement. `targeting.py` accepte ce cas (il ne refuse que le dépassement) et rapporte `budget_utilization`. Le rapport doit le dire et s'appuyer sur le ratio « écart réduit par dirham dépensé ».
+
+### D18. Interface entre les quatre agents
+- **Proposition de P2 (4 déc.)** : relier les agents par MCP (serveur d'outils, comme dans le TP MCP du cours), avec un orchestrateur commun. Le cadre (LangGraph, CrewAI, AutoGen, MCP) et l'exigence d'agents à modèle de langage ne sont pas confirmés par le professeur.
+- **À décider** : accord de P1, répartition (P1 : Générateur-Population et Analyste ; P2 : Simulateur et Rédacteur), format des messages entre agents.
 
 ### D11. Chocs et réponse de consommation
 - **À décider (P2)** : lois des chocs, corrélations, propension à consommer. À étiqueter comme hypothèses avec analyse de sensibilité.
@@ -137,3 +145,4 @@ Propriétaire : P1 = Personne 1, P2 = Personne 2, P1+P2 = décision commune.
 - 2026-11-28 : fichier RGPH Individu (jamais utilisé, 307 Mo) supprimé du poste ; RGPH non versionné sur GitHub (volume), ENCDM 2014 versionnée ; `data_sources.md` et `data/raw/README.md` mis à jour.
 - 2026-11-26 : partie B écrite : `metrics.py`, `targeting.py`, `subgroups.py`, `export.py` avec leurs tests ; D17 décidée (P1).
 - 2026-11-29 : réponses aux questions Q1 à Q6 de Personne 2 ; `validate.py` exige `consumption_outcome` >= 0 et la formule de `disposable_resources` ; `requirements.txt` corrigé (Python 3.14.0).
+- 2026-12-04 : fichier de passation de P2 reçu : chiffres recoupés (consommation annuelle pondérée 548 755 682 373 MAD ; coût de fermeture de l'écart des `Pauvre` 1 339 631 718 MAD, soit 0,244 %) ; seuils HCP vérifiés par P2 ; S3 peut sous-dépenser ; D18 ouverte (MCP).

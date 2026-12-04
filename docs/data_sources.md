@@ -50,7 +50,7 @@ Légende des étiquettes :
 
 ### Anomalies de documentation relevées
 1. **Poids** : le texte de la note (Note 2) associe `coef_ménage` à DAP et `coef_individu_sum` à DAM. Les chiffres de contrôle publiés dans la même note sont reproduits par l'inverse : DAM moyenne = 76 317,23 avec `coef_ménage` (79 263,8 avec `coef_indiv`), DAP moyenne = 15 875,68 avec `coef_indiv` (19 413,1 avec `coef_ménage`). Règle retenue : D7.
-2. **Pauvreté** : les variables `Pauvre`, `Vulnérable`, `Quintiles`, `Deciles` sont dans le fichier mais ne figurent pas dans la note technique. Le seuil officiel est publié à part par le HCP (Documenté, page « Méthodologie pauvreté & vulnérabilité ») : 4 667 MAD/personne/an en urbain, 4 312 en rural, en dirhams de 2014 ; les coupures observées dans les données le confirment (Observé). Valeurs relues dans le texte de la page le 25 nov.
+2. **Pauvreté** : les variables `Pauvre`, `Vulnérable`, `Quintiles`, `Deciles` sont dans le fichier mais ne figurent pas dans la note technique. Le seuil officiel est publié à part par le HCP (Documenté, page « Méthodologie pauvreté & vulnérabilité ») : 4 667 MAD/personne/an en urbain, 4 312 en rural, en dirhams de 2014 ; les coupures observées dans les données le confirment (Observé). Valeurs relues dans le texte de la page le 25 nov. et vérifiées de façon indépendante par Personne 2 sur hcp.ma (déc. 2026).
 3. **Âge** : la note indique « âge simple 15-98 ans » pour le fichier Individus, alors que le fichier contient des âges de 0 à 98.
 4. **Page HCP** : la page de téléchargement indique « réalisée en 2006/2007 » pour l'ENCDM 2014, ce qui est une erreur évidente (la note et le fichier indiquent 2013/2014).
 5. **Types** : `Taille_ménage` et `Age_CM` sont du texte avec espaces dans le fichier SAV.
@@ -87,7 +87,7 @@ Légende des étiquettes :
 | Document | Usage | État |
 |---|---|---|
 | Nomenclature Bien et Service 2014 | Définir le périmètre de `DAM` (notamment le groupe 9) | Analysée le 23 nov. : groupe 9 = impôts, transferts, prêts ; loyers fictifs dans le groupe 3 (D3) |
-| HCP, page « Méthodologie pauvreté & vulnérabilité » (https://www.hcp.ma/methodologie-pauvrete-vulnerabilite_r497.html) | Seuil de pauvreté officiel 2014 : 4 667 MAD (urbain), 4 312 MAD (rural) par personne et par an | Consultée le 23 nov. 2026, texte relu le 25 nov. ; reproduit 499 ménages pauvres et 1 998 éligibles sur les données (D5) |
+| HCP, page « Méthodologie pauvreté & vulnérabilité » (https://www.hcp.ma/methodologie-pauvrete-vulnerabilite_r497.html) | Seuil de pauvreté officiel 2014 : 4 667 MAD (urbain), 4 312 MAD (rural) par personne et par an | Consultée le 23 nov. 2026, texte relu le 25 nov. et vérifié par Personne 2 (déc. 2026) ; reproduit 499 ménages pauvres et 1 998 éligibles sur les données (D5) |
 | Troisième rapport du Maroc sur l'Agenda 2063 (HCP, octobre 2023) | Vérification croisée : taux de pauvreté national de 4,8 % en 2014 | Utilisé pour le contrôle ci-dessous |
 
 ---

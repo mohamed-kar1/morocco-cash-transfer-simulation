@@ -149,7 +149,8 @@ Milieu, région, taille du ménage (1 à 6, puis 7+), présence d'enfants et él
 - **Petits groupes** : Guelmim-Oued Noun (244 ménages interrogés), Dakhla-Oued Ed Dahab (305) et Laâyoune-Sakia El Hamra (329) sont sous le seuil de travail de 500 ; Drâa-Tafilalet (628) est juste au-dessus. Résultats à signaler comme instables (D12).
 - **Ménages d'une personne** : 3,89 % des ménages dans l'ENCDM contre 7,20 % dans le RGPH ; la cause (définition du ménage, échantillonnage) n'est pas établie.
 - **Consommation** : `DAM` contient des postes qui ne sont pas de la consommation (impôts, transferts, remboursements de prêts) et des loyers fictifs.
-- **Seuil** : un seul seuil officiel (valeurs confirmées sur la page du HCP) ; les variables `Pauvre` et `Vulnérable` ne sont pas documentées dans la note technique, mais reproduites par ce seuil.
+- **Dépense inégale entre scénarios** : S3 ne cible que les ménages `Pauvre` et peut ne pas dépenser tout le budget, alors que S1 et S2 le dépensent entièrement ; les scénarios n'ont alors pas la même dépense. Le rapport donne l'utilisation du budget et compare l'efficacité par dirham dépensé.
+- **Seuil** : un seul seuil officiel (valeurs confirmées sur la page du HCP, puis par Personne 2) ; les variables `Pauvre` et `Vulnérable` ne sont pas documentées dans la note technique, mais reproduites par ce seuil.
 - **Plan d'échantillonnage** : non documenté dans la note technique.
 - **Éligibilité fixe** : pas de changement de statut pendant les 12 mois.
 - **Base de temps** : un ménage qui passe sous le seuil quelques mois, sans l'être en moyenne sur l'année, n'est pas compté pauvre (D17) ; variante « pauvre au moins un mois » prévue en sensibilité.
