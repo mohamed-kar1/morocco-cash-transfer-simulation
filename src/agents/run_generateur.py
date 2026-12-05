@@ -1,0 +1,45 @@
+"""Lance l'agent Générateur-Population (LangGraph + Gemini + serveur MCP).
+
+PowerShell :
+    $env:GEMINI_API_KEY = "ta_cle"; $env:GEMINI_MODEL = "gemini-3.5-flash-lite"
+    python -m src.agents.run_generateur --verbose              # contrôle + aperçu, rien n'est écrit
+    python -m src.agents.run_generateur --reconstruire         # l'agent peut demander l'écriture (validation humaine)
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+
+from langchain_mcp_adapters.client import MultiServerMCPClient
+
+from src.agents.graph import ask_in_terminal, build_graph, mcp_connection, run
+from src.agents.llm import make_llm
+from src.agents.population_core import SENSITIVE_TOOLS
+
+SYSTEM_PROMPT = (
+    "Tu es l'agent Générateur-Population. Tu pilotes des outils MCP qui contrôlent l'ENCDM 2014 et construisent population.csv. "
+    "Tu ne calcules ni ne devines jamais un chiffre : tu cites uniquement les valeurs renvoyées par les outils. "
+    "Ordre : list_raw_files, inspect_data, compare_rgph (si le RGPH est présent), puis build_population SANS confirmation pour l'aperçu. "
+    "Signale toute erreur, tout avertissement et tout écart supérieur au seuil. "
+    "build_population avec confirmed=true ÉCRASE population.csv : ne le fais que si l'utilisateur le demande explicitement."
+)
+
+
+async def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--reconstruire", action="store_true", help="autorise l'agent à demander l'écriture de population.csv")
+    ap.add_argument("--verbose", action="store_true")
+    args = ap.parse_args(argv)
+
+    conn = mcp_connection("src.agents.mcp_population_server")
+    tools = await MultiServerMCPClient({"generateur": conn}).get_tools()
+    print("Outils découverts :", [t.name for t in tools])
+    graph = build_graph(make_llm(), tools, system_prompt=SYSTEM_PROMPT, sensitive_tools=SENSITIVE_TOOLS, agent_name="generateur")
+    question = "Contrôle les données brutes et vérifie que population.csv peut être reconstruit."
+    if args.reconstruire:
+        question += " Si tout est valide, reconstruis population.csv (j'autorise la demande d'écriture)."
+    print(await run(graph, question, approve=ask_in_terminal, thread_id="generateur", verbose=args.verbose, agent_name="generateur"))
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

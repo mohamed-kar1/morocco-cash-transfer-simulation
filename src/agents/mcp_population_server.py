@@ -1,0 +1,91 @@
+"""Serveur MCP (FastMCP, mcp<2) de l'agent Générateur-Population.
+
+Lancement : python -m src.agents.mcp_population_server   (stdio ; les logs vont sur stderr)
+Noms d'outils distincts de ceux du serveur Analyste (list_raw_files, inspect_data, compare_rgph, build_population).
+"""
+from __future__ import annotations
+
+import functools
+import os
+import sys
+from pathlib import Path
+
+from mcp.server.fastmcp import FastMCP
+
+from src.agents import population_core as core
+from src.agents.journal import log_event
+
+ROOT = Path(__file__).resolve().parents[2]
+AGENT = "generateur"
+mcp = FastMCP("impact-generateur-population")
+
+
+def log(msg: str) -> None:
+    print(msg, file=sys.stderr)
+
+
+def journaled(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            result = fn(*args, **kwargs)
+        except Exception as e:  # erreur renvoyée au modèle sous forme de texte, pas de plantage
+            log_event("tool_call", fn.__name__, kwargs, status="error", summary=str(e), agent=AGENT)
+            log(f"{fn.__name__} -> ERREUR {e}")
+            return {"ok": False, "error": str(e)}
+        status = "ok" if result.get("ok") else "refused_or_failed"
+        log_event("tool_call", fn.__name__, kwargs, status=status, summary=result, agent=AGENT)
+        log(f"{fn.__name__} -> {status}")
+        return result
+
+    return wrapper
+
+
+@mcp.tool()
+@journaled
+def list_raw_files() -> dict:
+    """Liste les fichiers de data/raw (ENCDM, RGPH) et indique lesquels sont présents. Lecture seule."""
+    return core.list_raw_files()
+
+
+@mcp.tool()
+@journaled
+def inspect_data(min_cell: int = 500) -> dict:
+    """Inspecte l'ENCDM 2014 (structure, poids, chiffres de contrôle HCP). Écrit seulement un rapport dans outputs/inspection/.
+    min_cell : effectif non pondéré en dessous duquel un groupe est signalé."""
+    return core.inspect_data(min_cell)
+
+
+@mcp.tool()
+@journaled
+def compare_rgph() -> dict:
+    """Compare les parts pondérées ENCDM et RGPH 2014 (milieu, région, taille) et renvoie l'écart maximal en points."""
+    return core.compare_rgph()
+
+
+@mcp.tool()
+@journaled
+def build_population(confirmed: bool = False) -> dict:
+    """Reconstruit population.csv depuis l'ENCDM. SENSIBLE : ÉCRASE population.csv et person_weights.csv.
+    Sans confirmed=true : calcule et valide en mémoire, renvoie un aperçu, n'écrit rien.
+    Mets confirmed=true seulement si l'utilisateur demande explicitement d'écrire les fichiers."""
+    return core.build_population(confirmed)
+
+
+@mcp.resource("info://generateur")
+def projet() -> str:
+    """Description du serveur."""
+    return "Serveur MCP du Générateur-Population (fiche 49) : outils de la partie A."
+
+
+@mcp.prompt()
+def verifier_population() -> str:
+    """Prompt : contrôler les données puis proposer la reconstruction."""
+    return ("Appelle list_raw_files, puis inspect_data, puis compare_rgph. Résume erreurs, avertissements et écarts. "
+            "Appelle ensuite build_population SANS confirmation pour obtenir l'aperçu et compare-le aux chiffres de contrôle. "
+            "N'écris rien sans accord humain explicite. Ne cite que les valeurs renvoyées par les outils.")
+
+
+if __name__ == "__main__":
+    os.chdir(ROOT)
+    mcp.run(transport="stdio")
