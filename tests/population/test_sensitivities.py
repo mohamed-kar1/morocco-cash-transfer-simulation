@@ -125,12 +125,14 @@ def test_enfants_18_identifiants_numeriques_comme_dans_l_enquete(pop):
     assert stats["children_after"] > stats["children_before"]
 
 
-@pytest.mark.parametrize("variant", ["pauvre_seul", "enfants_18", "dam_sans_g9"])
+@pytest.mark.parametrize("variant", ["pauvre_seul", "enfants_18", "dam_sans_g9", "calage_taille"])
 def test_ligne_de_commande_affiche_les_effectifs(tmp_path, monkeypatch, capsys, pop, variant):
     src = tmp_path / "population.csv"
     shutil.copy(MOCK_POP, src)
     monkeypatch.setattr(sv, "_load_individus", lambda: _indiv_for(pop))
     monkeypatch.setattr(sv, "_load_menage_dam", lambda: _menage_for(pop))
+    monkeypatch.setattr(sv, "_load_rgph_size_shares", lambda: _target_for(pop))
+    monkeypatch.setattr(sv, "PERSON_WEIGHTS", tmp_path / "absent.csv")
     assert sv.main(["--variant", variant, "--source", str(src), "--out-dir", str(tmp_path / "s")]) == 0
     out = capsys.readouterr().out
     assert f"Variante {variant}" in out and "rows : 20" in out
@@ -197,3 +199,67 @@ def test_build_variant_dam_sans_g9_ecrit(tmp_path, pop):
     new = pd.read_csv(r["csv"], dtype={"household_id": str})
     with pytest.raises(ValueError, match="baseline_consumption"):  # l'ancienne simulation n'est plus valide : il faut la rejouer
         ex.build_outputs(sim, new, None, 48000, "sample")
+
+
+# --- Variante calage_taille -----------------------------------------------------------------------
+def _target_for(pop):
+    """Cible synthétique : parts par taille différentes de celles de la mock, sur les mêmes groupes."""
+    g = sv._size_labels(pop)
+    base = pop["household_weight"].groupby(g).sum()
+    t = base / base.sum()
+    first, last = t.index[0], t.index[-1]
+    t[first] += 0.05
+    t[last] -= 0.05
+    assert (t > 0).all()
+    return t
+
+
+def _pw_for(pop):
+    return pd.DataFrame({"household_id": pop["household_id"], "person_weight": pop["household_weight"] * pop["household_size"]})
+
+
+def test_calage_taille_atteint_la_cible_et_conserve_le_total(pop):
+    target = _target_for(pop)
+    new, stats, pw = sv.variant_calage_taille(pop, target, _pw_for(pop))
+    shares = new["household_weight"].groupby(sv._size_labels(new)).sum() / new["household_weight"].sum()
+    assert shares.sub(target).abs().max() < 1e-9
+    assert new["household_weight"].sum() == pytest.approx(pop["household_weight"].sum())
+    assert new.drop(columns="household_weight").equals(pop.drop(columns="household_weight"))
+    assert stats["factor_min"] < 1 < stats["factor_max"] and "poverty_rate_after_pct" in stats
+    ratio = (new["household_weight"] / pop["household_weight"]).to_numpy()  # même facteur pour les poids personne
+    assert ((pw["person_weight"] / _pw_for(pop)["person_weight"]).to_numpy() == pytest.approx(ratio))
+
+
+def test_calage_taille_cible_identique_ne_change_rien(pop):
+    base = pop["household_weight"].groupby(sv._size_labels(pop)).sum()
+    new, stats, _ = sv.variant_calage_taille(pop, base / base.sum())
+    assert new["household_weight"].to_numpy() == pytest.approx(pop["household_weight"].to_numpy())
+    assert stats["factor_min"] == stats["factor_max"] == 1.0
+
+
+def test_calage_taille_refus(pop):
+    t = _target_for(pop)
+    with pytest.raises(ValueError, match="sommer à 1"):
+        sv.variant_calage_taille(pop, t * 1.1)
+    with pytest.raises(ValueError, match="Groupes de taille différents"):
+        sv.variant_calage_taille(pop, t.iloc[:-1] / t.iloc[:-1].sum())
+    with pytest.raises(ValueError, match="person_weights"):
+        sv.variant_calage_taille(pop, t, _pw_for(pop).iloc[1:])
+
+
+def test_build_variant_calage_ecrit_et_la_simulation_doit_etre_rejouee(tmp_path, pop):
+    src = tmp_path / "population.csv"
+    shutil.copy(MOCK_POP, src)
+    pwf = tmp_path / "person_weights.csv"
+    _pw_for(pop).to_csv(pwf, index=False)
+    r = sv.build_variant("calage_taille", src, tmp_path / "s", rgph_loader=lambda: _target_for(pop), person_weights_path=pwf)
+    assert r["person_weights"].exists()
+    meta = json.loads(r["metadata"].read_text(encoding="utf-8"))
+    assert meta["variant"] == "calage_taille" and meta["person_weights_file"].endswith("person_weights_calage_taille.csv")
+    new = pd.read_csv(r["csv"], dtype={"household_id": str})
+    sim = pd.read_csv(MOCK_SIM, dtype={"household_id": str})
+    pw = pd.read_csv(r["person_weights"], dtype={"household_id": str})
+    with pytest.raises(ValueError, match="household_weight différent"):  # le validateur compare les poids : rejeu nécessaire
+        ex.build_outputs(sim, new, pw, 48000, "sample")
+    sim = sim.assign(household_weight=sim["household_id"].map(new.set_index("household_id")["household_weight"]))
+    ex.build_outputs(sim, new, pw, 48000, "sample")  # simulation rejouée avec les nouveaux poids : acceptée

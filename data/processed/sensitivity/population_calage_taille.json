@@ -1,0 +1,49 @@
+{
+  "variant": "calage_taille",
+  "rule": "household_weight recalé sur la répartition par taille du ménage du RGPH 2014 (total des poids inchangé)",
+  "source": "data/processed/population.csv",
+  "source_sha256": "7433a42e6fa115e005c451634245507a0409e4c5ed4bdac3d7b37decd3640bee",
+  "output_sha256": "74188041e605eb19a11bc8c60ae4ec60725841dc84ca91c1acfb4994450d848f",
+  "created": "2026-12-05T21:34:54+00:00",
+  "stats": {
+    "rows": 15970,
+    "weight_sum": 7190456,
+    "size_shares_before_pct": {
+      "1": 3.89,
+      "2": 9.73,
+      "3": 14.98,
+      "4": 21.27,
+      "5": 19.75,
+      "6": 13.38,
+      "7+": 17.0
+    },
+    "size_shares_after_pct": {
+      "1": 7.2,
+      "2": 11.04,
+      "3": 15.13,
+      "4": 19.95,
+      "5": 17.99,
+      "6": 12.08,
+      "7+": 16.6
+    },
+    "factor_by_size": {
+      "1": 1.8533,
+      "2": 1.1349,
+      "3": 1.0101,
+      "4": 0.938,
+      "5": 0.9106,
+      "6": 0.9032,
+      "7+": 0.9764
+    },
+    "factor_min": 0.9032,
+    "factor_max": 1.8533,
+    "max_shift_milieu_points": 0.287,
+    "max_shift_region_points": 0.159,
+    "effective_n_before": 12655,
+    "effective_n_after": 12259,
+    "poverty_rate_before_pct": 2.998,
+    "poverty_rate_after_pct": 2.856
+  },
+  "person_weights_file": "data/processed/sensitivity/person_weights_calage_taille.csv",
+  "note": "Seul household_weight change (somme conservée). Poids personne multipliés par le même facteur de groupe. Rejouer la simulation avec cette population pour que le budget (coût pondéré) soit cohérent."
+}

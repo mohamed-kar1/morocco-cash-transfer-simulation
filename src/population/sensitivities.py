@@ -15,6 +15,14 @@ drapeau HCP (Pauvre ou Vulnérable, calculé sur DAM total) : le ciblage adminis
 consommation change. Des ménages peuvent donc passer sous le seuil sans être éligibles : c'est compté dans les statistiques.
 Comme baseline_consumption change, la simulation doit être rejouée avec cette population (le validateur compare les colonnes).
 
+Variante d, « calage_taille » (D1, D13d) : household_weight recalé pour que la répartition par taille du ménage (1 à 6, 7 et plus)
+égale celle du RGPH 2014 (fichier à 10 %, mêmes regroupements et mêmes filtres que compare_rgph). Calage simple sur une marge
+(post-stratification) : chaque groupe de taille est multiplié par un facteur, et la somme des poids reste celle de l'ENCDM
+(7 190 456). Milieu et région ne sont pas des marges du calage : leurs parts bougent un peu et sont affichées. Les poids personne
+(person_weights.csv, D14) sont multipliés par le même facteur de groupe, hypothèse notée dans les métadonnées. Seul household_weight
+change dans population.csv ; les montants de la simulation ne dépendent des poids que par le budget (coût pondéré), donc
+P2 doit rejouer pour que le budget soit cohérent avec ces poids.
+
 Les variantes sont écrites dans data/processed/sensitivity/ avec un fichier de métadonnées (source, règle, effectifs, sha256).
 Usage : python -m src.population.sensitivities --variant pauvre_seul
 """
@@ -36,6 +44,7 @@ OUT_DIR = Path("data/processed/sensitivity")
 VARIANTS = {
     "pauvre_seul": "eligible_baseline = 1 seulement pour les ménages Pauvre (equiv_consumption sous le seuil HCP du milieu)",
     "dam_sans_g9": "baseline_consumption = (DAM - DAM_G9) / 12 ; equiv_consumption recalculé ; eligible_baseline inchangé (drapeau HCP)",
+    "calage_taille": "household_weight recalé sur la répartition par taille du ménage du RGPH 2014 (total des poids inchangé)",
     "enfants_18": "children_count = personnes de moins de 18 ans (au lieu de moins de 15), recalculé depuis le fichier Individus",
 }
 CHILD_AGE_ALT = 18
@@ -150,14 +159,100 @@ def variant_dam_sans_g9(pop: pd.DataFrame, menage: pd.DataFrame) -> tuple[pd.Dat
     return out, stats
 
 
-def build_variant(name: str, source: Path = SOURCE, out_dir: Path = OUT_DIR, indiv_loader=None, menage_loader=None) -> dict:
+PERSON_WEIGHTS = Path("data/processed/person_weights.csv")
+SIZE_LABELS = ["1", "2", "3", "4", "5", "6", "7+"]
+
+
+def _load_rgph_size_shares() -> pd.Series:
+    """Répartition pondérée des ménages du RGPH 2014 par taille (mêmes règles que compare_rgph)."""
+    import pyreadstat
+
+    from src.population import compare_rgph as cr
+
+    f = cr.find_rgph_household_file(cr.RGPH_DIR) if cr.RGPH_DIR.exists() else None
+    if f is None:
+        raise FileNotFoundError(f"Fichier Ménage du RGPH introuvable dans {cr.RGPH_DIR}. Voir data/raw/README.md.")
+    rg, meta = pyreadstat.read_sav(str(f), usecols=["MEN.TYPE", "TAILLE", "PDS"], apply_value_formats=False)
+    kind = cr.labelled(rg, meta, "MEN.TYPE")
+    ordinary = kind.map(lambda t: "ordinaire" in cr.norm(t) and "collectif" not in cr.norm(t))
+    if ordinary.any():
+        rg = rg[ordinary]
+    return cr.shares(cr.size_group(rg["TAILLE"]), rg["PDS"].astype(float))
+
+
+def _size_labels(pop: pd.DataFrame) -> pd.Series:
+    from src.population import compare_rgph as cr
+
+    return cr.size_group(pop["household_size"])
+
+
+def _kish(w: pd.Series) -> float:
+    return float(w.sum() ** 2 / (w**2).sum())
+
+
+def variant_calage_taille(pop: pd.DataFrame, target_shares: pd.Series, person_weights: pd.DataFrame | None = None):
+    """Renvoie (population recalée, statistiques, poids personne recalés ou None)."""
+    bp.validate_contract(pop)
+    target = pd.Series(target_shares, dtype=float)
+    if abs(target.sum() - 1) > 1e-6 or (target < 0).any() or target.isna().any():
+        raise ValueError(f"Cible invalide : les parts doivent être positives et sommer à 1 (somme {target.sum():.6f}).")
+    grp = _size_labels(pop)
+    if grp.eq("manquant").any():
+        raise ValueError("household_size manquant : calage impossible.")
+    w = pop["household_weight"].astype(float)
+    cur = w.groupby(grp).sum()
+    if set(cur.index) != set(target[target > 0].index):
+        raise ValueError(f"Groupes de taille différents : population {sorted(cur.index)} ; cible {sorted(target[target > 0].index)}.")
+    total = float(w.sum())
+    factor = (target.reindex(cur.index) * total / cur).astype(float)
+    out = pop.copy()
+    out["household_weight"] = w * grp.map(factor).astype(float)
+    bp.validate_contract(out)
+    if abs(out["household_weight"].sum() - total) > 1e-6 * total:
+        raise ValueError("La somme des poids n'est pas conservée après calage.")
+    pw_out = None
+    if person_weights is not None:
+        if set(person_weights["household_id"]) != set(pop["household_id"]):
+            raise ValueError("person_weights : les household_id ne correspondent pas à population.csv.")
+        pw_out = person_weights.copy()
+        pw_out["person_weight"] = pw_out["person_weight"].astype(float) * pw_out["household_id"].map(
+            pd.Series(grp.map(factor).to_numpy(), index=pop["household_id"])).astype(float)
+        bp.validate_person_weights(pw_out, out)
+    def share_by(col):
+        a = w.groupby(pop[col]).sum() / total
+        b = out["household_weight"].groupby(out[col]).sum() / total
+        return float((b - a).abs().max() * 100)
+
+    poor = pd.Series(poor_flag(pop), index=pop.index)
+    stats = {"rows": int(len(pop)), "weight_sum": round(total),
+             "size_shares_before_pct": {k: round(float(v) * 100, 2) for k, v in (cur / total).items()},
+             "size_shares_after_pct": {k: round(float(v) * 100, 2) for k, v in (out["household_weight"].groupby(grp).sum() / total).items()},
+             "factor_by_size": {k: round(float(v), 4) for k, v in factor.items()},
+             "factor_min": round(float(factor.min()), 4), "factor_max": round(float(factor.max()), 4),
+             "max_shift_milieu_points": round(share_by("urban_rural"), 3), "max_shift_region_points": round(share_by("region"), 3),
+             "effective_n_before": round(_kish(w)), "effective_n_after": round(_kish(out["household_weight"])),
+             "poverty_rate_before_pct": round(float(w[poor].sum() / total * 100), 3),
+             "poverty_rate_after_pct": round(float(out["household_weight"][poor].sum() / total * 100), 3)}
+    return out, stats, pw_out
+
+
+def build_variant(name: str, source: Path = SOURCE, out_dir: Path = OUT_DIR, indiv_loader=None, menage_loader=None,
+                  rgph_loader=None, person_weights_path: Path | None = None) -> dict:
     """Construit une variante à partir de population.csv et l'écrit (csv + métadonnées). N'écrase jamais population.csv."""
     if name not in VARIANTS:
         raise ValueError(f"Variante inconnue : {name!r}. Variantes : {sorted(VARIANTS)}")
     pop = pd.read_csv(source, dtype={"household_id": str})
+    extra_pw = None
     if name == "pauvre_seul":
         new, stats = variant_pauvre_seul(pop)
         note = "Seule la colonne eligible_baseline change. Les simulations S1/S2 doivent être rejouées avec le même ensemble éligible (D13a)."
+    elif name == "calage_taille":
+        pwp = PERSON_WEIGHTS if person_weights_path is None else person_weights_path
+        pw = pd.read_csv(pwp, dtype={"household_id": str}) if Path(pwp).exists() else None
+        new, stats, pw_new = variant_calage_taille(pop, (rgph_loader or _load_rgph_size_shares)(), pw)
+        note = ("Seul household_weight change (somme conservée). Poids personne multipliés par le même facteur de groupe. "
+                "Rejouer la simulation avec cette population pour que le budget (coût pondéré) soit cohérent.")
+        extra_pw = pw_new
     elif name == "dam_sans_g9":
         new, stats = variant_dam_sans_g9(pop, (menage_loader or _load_menage_dam)())
         note = ("baseline_consumption et equiv_consumption changent : rejouer la simulation avec cette population (le validateur compare "
@@ -168,13 +263,17 @@ def build_variant(name: str, source: Path = SOURCE, out_dir: Path = OUT_DIR, ind
     out_dir.mkdir(parents=True, exist_ok=True)
     csv = out_dir / f"population_{name}.csv"
     new.to_csv(csv, index=False, encoding="utf-8")
+    pw_file = None
+    if name == "calage_taille" and extra_pw is not None:
+        pw_file = out_dir / f"person_weights_{name}.csv"
+        extra_pw.to_csv(pw_file, index=False, encoding="utf-8")
     meta = {"variant": name, "rule": VARIANTS[name], "source": source.as_posix(),
             "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "output_sha256": hashlib.sha256(csv.read_bytes()).hexdigest(),
             "created": datetime.now(timezone.utc).isoformat(timespec="seconds"), "stats": stats,
-            "note": note}
+            "person_weights_file": pw_file.as_posix() if pw_file else None, "note": note}
     meta_path = out_dir / f"population_{name}.json"
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"csv": csv, "metadata": meta_path, "stats": stats}
+    return {"csv": csv, "metadata": meta_path, "stats": stats, "person_weights": pw_file}
 
 
 def main(argv: list[str] | None = None) -> int:
