@@ -5,6 +5,10 @@ au lieu de Pauvre + Vulnérable (1 998). Le statut Pauvre est recalculé comme d
 equiv_consumption sous le seuil mensuel du milieu (4 667 / 12 urbain, 4 312 / 12 rural), ce qui redonne exactement
 le drapeau HCP sur le fichier réel.
 
+Variante c, « enfants_18 » (D8, D13c) : children_count = personnes de moins de 18 ans (au lieu de moins de 15), recalculé depuis le
+fichier Individus. Seule la colonne children_count change ; l'analyse n'en dépend que pour le sous-groupe has_children,
+donc la même simulation peut être réutilisée tant que la règle S2 de P2 n'utilise pas les enfants.
+
 Les variantes sont écrites dans data/processed/sensitivity/ avec un fichier de métadonnées (source, règle, effectifs, sha256).
 Usage : python -m src.population.sensitivities --variant pauvre_seul
 """
@@ -23,7 +27,11 @@ from src.population import build_population as bp
 
 SOURCE = Path("data/processed/population.csv")
 OUT_DIR = Path("data/processed/sensitivity")
-VARIANTS = {"pauvre_seul": "eligible_baseline = 1 seulement pour les ménages Pauvre (equiv_consumption sous le seuil HCP du milieu)"}
+VARIANTS = {
+    "pauvre_seul": "eligible_baseline = 1 seulement pour les ménages Pauvre (equiv_consumption sous le seuil HCP du milieu)",
+    "enfants_18": "children_count = personnes de moins de 18 ans (au lieu de moins de 15), recalculé depuis le fichier Individus",
+}
+CHILD_AGE_ALT = 18
 
 
 def poor_flag(pop: pd.DataFrame) -> pd.Series:
@@ -49,19 +57,64 @@ def variant_pauvre_seul(pop: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     return out, stats
 
 
-def build_variant(name: str, source: Path = SOURCE, out_dir: Path = OUT_DIR) -> dict:
+def _load_individus() -> pd.DataFrame:
+    """Lecture du fichier Individus (isolée pour pouvoir être remplacée dans les tests)."""
+    import pyreadstat
+
+    if not bp.INDIV_SAV.exists():
+        raise FileNotFoundError(f"Fichier introuvable : {bp.INDIV_SAV}. Voir data/raw/README.md.")
+    indiv, _ = pyreadstat.read_sav(str(bp.INDIV_SAV), usecols=["N_ménage", "Age"])
+    return indiv
+
+
+def _count_under(indiv: pd.DataFrame, limit: int, household_ids: pd.Series) -> pd.Series:
+    ids = bp._key(indiv["N_ménage"]).astype(str)
+    age = pd.to_numeric(indiv["Age"].astype(str).str.strip(), errors="coerce")
+    if age.isna().any():
+        raise ValueError(f"Age : {int(age.isna().sum())} valeur(s) manquante(s) ou non numérique(s).")
+    counts = (age < limit).groupby(ids).sum()
+    return household_ids.map(counts).fillna(0).astype("int64")
+
+
+def variant_enfants_18(pop: pd.DataFrame, indiv: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    bp.validate_contract(pop)
+    ids = pop["household_id"]
+    check15 = _count_under(indiv, bp.CHILD_AGE_LIMIT, ids)
+    n_diff = int((check15.to_numpy() != pop["children_count"].to_numpy()).sum())
+    if n_diff:
+        raise ValueError(f"Le fichier Individus ne redonne pas children_count (moins de 15 ans) de population.csv pour {n_diff} ménage(s).")
+    new_count = _count_under(indiv, CHILD_AGE_ALT, ids)
+    if (new_count.to_numpy() < pop["children_count"].to_numpy()).any():
+        raise ValueError("children_count (moins de 18 ans) inférieur à celui des moins de 15 ans : incohérent.")
+    out = pop.copy()
+    out["children_count"] = new_count.to_numpy()
+    bp.validate_contract(out)  # children_count <= household_size
+    had_before, had_after = pop["children_count"] > 0, out["children_count"] > 0
+    w = pop["household_weight"]
+    stats = {"rows": int(len(pop)), "children_before": int(pop["children_count"].sum()), "children_after": int(out["children_count"].sum()),
+             "households_with_children_before": int(had_before.sum()), "households_with_children_after": int(had_after.sum()),
+             "weight_with_children_before": round(float(w[had_before].sum())), "weight_with_children_after": round(float(w[had_after].sum()))}
+    return out, stats
+
+
+def build_variant(name: str, source: Path = SOURCE, out_dir: Path = OUT_DIR, indiv_loader=None) -> dict:
     """Construit une variante à partir de population.csv et l'écrit (csv + métadonnées). N'écrase jamais population.csv."""
     if name not in VARIANTS:
         raise ValueError(f"Variante inconnue : {name!r}. Variantes : {sorted(VARIANTS)}")
     pop = pd.read_csv(source, dtype={"household_id": str})
-    new, stats = variant_pauvre_seul(pop)
+    if name == "pauvre_seul":
+        new, stats = variant_pauvre_seul(pop)
+        note = "Seule la colonne eligible_baseline change. Les simulations S1/S2 doivent être rejouées avec le même ensemble éligible (D13a)."
+    else:
+        new, stats = variant_enfants_18(pop, (indiv_loader or _load_individus)())
+        note = "Seule la colonne children_count change. La simulation existante reste valide si la règle S2 n'utilise pas les enfants."
     out_dir.mkdir(parents=True, exist_ok=True)
     csv = out_dir / f"population_{name}.csv"
     new.to_csv(csv, index=False, encoding="utf-8")
     meta = {"variant": name, "rule": VARIANTS[name], "source": source.as_posix(),
             "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "output_sha256": hashlib.sha256(csv.read_bytes()).hexdigest(),
             "created": datetime.now(timezone.utc).isoformat(timespec="seconds"), "stats": stats,
-            "note": "Seule la colonne eligible_baseline change. Les simulations S1/S2 doivent être rejouées avec le même ensemble éligible (D13a)."}
+            "note": note}
     meta_path = out_dir / f"population_{name}.json"
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"csv": csv, "metadata": meta_path, "stats": stats}
@@ -74,8 +127,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
     a = ap.parse_args(argv)
     r = build_variant(a.variant, a.source, a.out_dir)
-    s = r["stats"]
-    print(f"{a.variant} : éligibles {s['eligible_before']} -> {s['eligible_after']} (sur {s['rows']} ménages)")
+    print(f"Variante {a.variant} : {VARIANTS[a.variant]}")
+    for k, v in r["stats"].items():
+        print(f"  {k} : {v}")
     print(f"Fichier : {r['csv']}\nMétadonnées : {r['metadata']}")
     return 0
 

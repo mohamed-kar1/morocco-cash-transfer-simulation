@@ -68,3 +68,68 @@ def test_analyse_avec_la_variante_utilise_les_pauvres_comme_ensemble_eligible(po
     poor_w = float(pop.loc[sv.poor_flag(pop), "household_weight"].sum())
     assert pick(var)["denominator"].iloc[0] == pytest.approx(poor_w)
     assert pick(base)["denominator"].iloc[0] > poor_w
+
+
+# --- Variante enfants_18 --------------------------------------------------------------------------
+def _indiv_for(pop):
+    """Individus synthétiques : pour chaque ménage, children_count enfants de 5 ans, un jeune de 16 ans (sauf taille 1) et des adultes."""
+    rows = []
+    for r in pop.itertuples():
+        ages = [5] * r.children_count
+        rest = r.household_size - r.children_count
+        if rest >= 2:
+            ages += [16] + [40] * (rest - 1)
+        else:
+            ages += [40] * rest
+        rows += [(r.household_id, a) for a in ages]
+    return pd.DataFrame(rows, columns=["N_ménage", "Age"])
+
+
+def test_enfants_18_ne_change_que_children_count(pop):
+    new, stats = sv.variant_enfants_18(pop, _indiv_for(pop))
+    assert new.drop(columns="children_count").equals(pop.drop(columns="children_count"))
+    assert (new["children_count"] >= pop["children_count"]).all()
+    assert stats["children_after"] > stats["children_before"]
+    bp.validate_contract(new)
+
+
+def test_enfants_18_refuse_un_fichier_individus_incoherent(pop):
+    indiv = _indiv_for(pop)
+    indiv = indiv[indiv["Age"] != 5]  # plus aucun enfant : ne redonne pas children_count
+    with pytest.raises(ValueError, match="ne redonne pas"):
+        sv.variant_enfants_18(pop, indiv)
+
+
+def test_enfants_18_age_manquant_refuse(pop):
+    indiv = _indiv_for(pop)
+    indiv.loc[0, "Age"] = float("nan")
+    with pytest.raises(ValueError, match="Age"):
+        sv.variant_enfants_18(pop, indiv)
+
+
+def test_build_variant_enfants_18_ecrit_et_garde_la_simulation_valide(tmp_path, pop):
+    src = tmp_path / "population.csv"
+    shutil.copy(MOCK_POP, src)
+    r = sv.build_variant("enfants_18", src, tmp_path / "s", indiv_loader=lambda: _indiv_for(pop))
+    new = pd.read_csv(r["csv"], dtype={"household_id": str})
+    sim = pd.read_csv(MOCK_SIM, dtype={"household_id": str})
+    scen, groups = ex.build_outputs(sim, new, None, 48000, "sample")  # la même simulation reste valide
+    assert "has_children" in set(groups["subgroup_dimension"])
+    assert json.loads(r["metadata"].read_text(encoding="utf-8"))["variant"] == "enfants_18"
+
+
+def test_enfants_18_identifiants_numeriques_comme_dans_l_enquete(pop):
+    num = pop.assign(household_id=[str(i + 1) for i in range(len(pop))])
+    indiv = _indiv_for(num).assign(**{"N_ménage": lambda d: d["N_ménage"].astype(float)})  # le fichier SAV stocke des flottants
+    new, stats = sv.variant_enfants_18(num, indiv)
+    assert stats["children_after"] > stats["children_before"]
+
+
+@pytest.mark.parametrize("variant", ["pauvre_seul", "enfants_18"])
+def test_ligne_de_commande_affiche_les_effectifs(tmp_path, monkeypatch, capsys, pop, variant):
+    src = tmp_path / "population.csv"
+    shutil.copy(MOCK_POP, src)
+    monkeypatch.setattr(sv, "_load_individus", lambda: _indiv_for(pop))
+    assert sv.main(["--variant", variant, "--source", str(src), "--out-dir", str(tmp_path / "s")]) == 0
+    out = capsys.readouterr().out
+    assert f"Variante {variant}" in out and "rows : 20" in out

@@ -1,0 +1,18 @@
+{
+  "variant": "enfants_18",
+  "rule": "children_count = personnes de moins de 18 ans (au lieu de moins de 15), recalculé depuis le fichier Individus",
+  "source": "data/processed/population.csv",
+  "source_sha256": "7433a42e6fa115e005c451634245507a0409e4c5ed4bdac3d7b37decd3640bee",
+  "output_sha256": "8f733cde5642e88983c35415f1e4d0cc985ecb3a3f49d55ea75288f11f559ea2",
+  "created": "2026-12-05T14:27:12+00:00",
+  "stats": {
+    "rows": 15970,
+    "children_before": 20312,
+    "children_after": 24515,
+    "households_with_children_before": 9905,
+    "households_with_children_after": 10959,
+    "weight_with_children_before": 4506075,
+    "weight_with_children_after": 5000757
+  },
+  "note": "Seule la colonne children_count change. La simulation existante reste valide si la règle S2 n'utilise pas les enfants."
+}
