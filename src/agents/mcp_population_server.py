@@ -9,6 +9,7 @@ import functools
 import os
 import sys
 from pathlib import Path
+from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
 
@@ -70,6 +71,14 @@ def build_population(confirmed: bool = False) -> dict:
     Sans confirmed=true : calcule et valide en mémoire, renvoie un aperçu, n'écrit rien.
     Mets confirmed=true seulement si l'utilisateur demande explicitement d'écrire les fichiers."""
     return core.build_population(confirmed)
+
+
+@mcp.tool()
+@journaled
+def build_sensitivity_population(variant: Literal["pauvre_seul"] = "pauvre_seul") -> dict:
+    """Construit une variante de sensibilité de la population (D13) dans data/processed/sensitivity/.
+    'pauvre_seul' : éligibles = ménages Pauvre seulement. population.csv n'est jamais modifié ; renvoie les effectifs avant/après."""
+    return core.build_sensitivity_population(variant)
 
 
 @mcp.resource("info://generateur")

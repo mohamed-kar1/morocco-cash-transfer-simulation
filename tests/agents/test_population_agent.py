@@ -109,5 +109,5 @@ def test_serveur_mcp_reel_decouverte_et_noms_distincts():
         return {t.name for t in tools}, {t.name for t in await analyste.list_tools()}
 
     names, analyste_names = asyncio.run(go())
-    assert names == {"list_raw_files", "inspect_data", "compare_rgph", "build_population"}
+    assert names == {"list_raw_files", "inspect_data", "compare_rgph", "build_population", "build_sensitivity_population"}
     assert not names & analyste_names

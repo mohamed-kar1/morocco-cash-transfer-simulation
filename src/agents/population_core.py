@@ -21,6 +21,7 @@ import pandas as pd
 from src.population import build_population as bp
 from src.population import compare_rgph as cr
 from src.population import inspect_data as idata
+from src.population import sensitivities as sens
 
 SENSITIVE_TOOLS = {"build_population"}
 RAW_DIR = Path("data/raw")
@@ -166,3 +167,12 @@ def build_population(confirmed: bool = False) -> dict:
             "files": {"population": bp.OUT_CSV.as_posix(), "person_weights": bp.PERSON_WEIGHTS_CSV.as_posix(),
                       "log": bp.LOG_MD.as_posix()},
             "backup": backup.as_posix() if backup else None, "population_sha256": _sha256(bp.OUT_CSV)}
+
+
+def build_sensitivity_population(variant: str = "pauvre_seul") -> dict:
+    """Construit une variante de sensibilité de population.csv dans data/processed/sensitivity/ (population.csv n'est jamais modifié)."""
+    try:
+        r = sens.build_variant(variant)
+    except (ValueError, FileNotFoundError) as e:
+        return {"ok": False, "error": str(e)}
+    return {"ok": True, "variant": variant, "stats": r["stats"], "files": {"population": r["csv"].as_posix(), "metadata": r["metadata"].as_posix()}}

@@ -1,0 +1,16 @@
+{
+  "variant": "pauvre_seul",
+  "rule": "eligible_baseline = 1 seulement pour les ménages Pauvre (equiv_consumption sous le seuil HCP du milieu)",
+  "source": "data/processed/population.csv",
+  "source_sha256": "7433a42e6fa115e005c451634245507a0409e4c5ed4bdac3d7b37decd3640bee",
+  "output_sha256": "e5f9ed918be4b5b0a433db9673088ad9a54de156d14f3b537fa3a02ca56b1a25",
+  "created": "2026-12-05T14:20:03+00:00",
+  "stats": {
+    "rows": 15970,
+    "eligible_before": 1998,
+    "eligible_after": 499,
+    "eligible_weight_before": 875941,
+    "eligible_weight_after": 215592
+  },
+  "note": "Seule la colonne eligible_baseline change. Les simulations S1/S2 doivent être rejouées avec le même ensemble éligible (D13a)."
+}
