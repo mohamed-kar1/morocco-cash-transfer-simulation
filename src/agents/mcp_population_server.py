@@ -75,9 +75,9 @@ def build_population(confirmed: bool = False) -> dict:
 
 @mcp.tool()
 @journaled
-def build_sensitivity_population(variant: Literal["pauvre_seul", "enfants_18"] = "pauvre_seul") -> dict:
+def build_sensitivity_population(variant: Literal["pauvre_seul", "dam_sans_g9", "enfants_18"] = "pauvre_seul") -> dict:
     """Construit une variante de sensibilité de la population (D13) dans data/processed/sensitivity/.
-    'pauvre_seul' : éligibles = ménages Pauvre seulement ; 'enfants_18' : enfants = moins de 18 ans. population.csv n'est jamais modifié ; renvoie les effectifs avant/après."""
+    'pauvre_seul' : éligibles = ménages Pauvre seulement ; 'dam_sans_g9' : consommation sans le groupe 9 ; 'enfants_18' : enfants = moins de 18 ans. population.csv n'est jamais modifié ; renvoie les effectifs avant/après."""
     return core.build_sensitivity_population(variant)
 
 

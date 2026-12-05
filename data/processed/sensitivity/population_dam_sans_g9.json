@@ -1,0 +1,20 @@
+{
+  "variant": "dam_sans_g9",
+  "rule": "baseline_consumption = (DAM - DAM_G9) / 12 ; equiv_consumption recalculé ; eligible_baseline inchangé (drapeau HCP)",
+  "source": "data/processed/population.csv",
+  "source_sha256": "7433a42e6fa115e005c451634245507a0409e4c5ed4bdac3d7b37decd3640bee",
+  "output_sha256": "7a94f8f32ef7e6e9f47a27c48f6f9e9b33c3c2bde6e2464a0af33afadeccbe2e",
+  "created": "2026-12-05T21:28:55+00:00",
+  "stats": {
+    "rows": 15970,
+    "poor_before": 499,
+    "poor_after": 526,
+    "poor_to_non_poor": 0,
+    "non_poor_to_poor": 27,
+    "newly_poor_weight": 11946,
+    "newly_poor_not_eligible": 0,
+    "mean_baseline_before": 6359.77,
+    "mean_baseline_after": 6134.52
+  },
+  "note": "baseline_consumption et equiv_consumption changent : rejouer la simulation avec cette population (le validateur compare ces colonnes). eligible_baseline reste le drapeau HCP."
+}

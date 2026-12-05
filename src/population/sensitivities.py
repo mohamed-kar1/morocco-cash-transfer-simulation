@@ -9,6 +9,12 @@ Variante c, « enfants_18 » (D8, D13c) : children_count = personnes de moins de
 fichier Individus. Seule la colonne children_count change ; l'analyse n'en dépend que pour le sous-groupe has_children,
 donc la même simulation peut être réutilisée tant que la règle S2 de P2 n'utilise pas les enfants.
 
+Variante b, « dam_sans_g9 » (D3, D13b) : baseline_consumption = (DAM - DAM_G9) / 12, soit la dépense sans le groupe 9 (impôts,
+transferts, remboursements de prêts), lue dans le fichier Ménage. equiv_consumption est recalculé. eligible_baseline reste le
+drapeau HCP (Pauvre ou Vulnérable, calculé sur DAM total) : le ciblage administratif ne change pas, seule la mesure de la
+consommation change. Des ménages peuvent donc passer sous le seuil sans être éligibles : c'est compté dans les statistiques.
+Comme baseline_consumption change, la simulation doit être rejouée avec cette population (le validateur compare les colonnes).
+
 Les variantes sont écrites dans data/processed/sensitivity/ avec un fichier de métadonnées (source, règle, effectifs, sha256).
 Usage : python -m src.population.sensitivities --variant pauvre_seul
 """
@@ -29,6 +35,7 @@ SOURCE = Path("data/processed/population.csv")
 OUT_DIR = Path("data/processed/sensitivity")
 VARIANTS = {
     "pauvre_seul": "eligible_baseline = 1 seulement pour les ménages Pauvre (equiv_consumption sous le seuil HCP du milieu)",
+    "dam_sans_g9": "baseline_consumption = (DAM - DAM_G9) / 12 ; equiv_consumption recalculé ; eligible_baseline inchangé (drapeau HCP)",
     "enfants_18": "children_count = personnes de moins de 18 ans (au lieu de moins de 15), recalculé depuis le fichier Individus",
 }
 CHILD_AGE_ALT = 18
@@ -97,7 +104,53 @@ def variant_enfants_18(pop: pd.DataFrame, indiv: pd.DataFrame) -> tuple[pd.DataF
     return out, stats
 
 
-def build_variant(name: str, source: Path = SOURCE, out_dir: Path = OUT_DIR, indiv_loader=None) -> dict:
+def _load_menage_dam() -> pd.DataFrame:
+    """Lecture de DAM et DAM_G9 dans le fichier Ménage (isolée pour pouvoir être remplacée dans les tests)."""
+    import pyreadstat
+
+    if not bp.MENAGE_SAV.exists():
+        raise FileNotFoundError(f"Fichier introuvable : {bp.MENAGE_SAV}. Voir data/raw/README.md.")
+    menage, _ = pyreadstat.read_sav(str(bp.MENAGE_SAV), usecols=["N_ménage", "DAM", "DAM_G9"])
+    return menage
+
+
+def variant_dam_sans_g9(pop: pd.DataFrame, menage: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    bp.validate_contract(pop)
+    ids = bp._key(menage["N_ménage"]).astype(str)
+    if not ids.is_unique:
+        raise ValueError("Fichier Ménage : N_ménage non unique.")
+    dam = pd.to_numeric(menage["DAM"], errors="coerce").set_axis(ids)
+    g9 = pd.to_numeric(menage["DAM_G9"], errors="coerce").set_axis(ids)
+    if set(ids) != set(pop["household_id"]):
+        raise ValueError("Les ménages du fichier Ménage ne correspondent pas à population.csv.")
+    dam, g9 = dam.loc[pop["household_id"]].to_numpy(), g9.loc[pop["household_id"]].to_numpy()
+    if pd.isna(dam).any() or pd.isna(g9).any():
+        raise ValueError("DAM ou DAM_G9 : valeur(s) manquante(s) ou non numérique(s).")
+    if (abs(dam / bp.MONTHS - pop["baseline_consumption"].to_numpy()) > 1e-6).any():
+        raise ValueError("DAM / 12 ne redonne pas baseline_consumption de population.csv.")
+    if (g9 < 0).any():
+        raise ValueError("DAM_G9 négatif : incohérent.")
+    if (dam - g9 <= 0).any():
+        raise ValueError(f"{int((dam - g9 <= 0).sum())} ménage(s) avec DAM - DAM_G9 <= 0 : le contrat exige une consommation positive.")
+    out = pop.copy()
+    out["baseline_consumption"] = (dam - g9) / bp.MONTHS
+    out["equiv_consumption"] = out["baseline_consumption"] / out["equivalence_factor"]
+    bp.validate_contract(out)
+    poor_b, poor_a = poor_flag(pop), poor_flag(out)
+    w = pop["household_weight"]
+    newly = poor_a & ~poor_b
+    stats = {"rows": int(len(pop)), "poor_before": int(poor_b.sum()), "poor_after": int(poor_a.sum()),
+             "poor_to_non_poor": int((poor_b & ~poor_a).sum()), "non_poor_to_poor": int(newly.sum()),
+             "newly_poor_weight": round(float(w[newly].sum())),
+             "newly_poor_not_eligible": int((newly & (pop["eligible_baseline"] == 0)).sum()),
+             "mean_baseline_before": round(float((pop["baseline_consumption"] * w).sum() / w.sum()), 2),
+             "mean_baseline_after": round(float((out["baseline_consumption"] * w).sum() / w.sum()), 2)}
+    if len(pop) == bp.EXPECTED_ROWS and stats["poor_before"] != bp.EXPECTED_POOR:
+        raise ValueError(f"Ménages Pauvre avant variante : {stats['poor_before']} au lieu de {bp.EXPECTED_POOR}.")
+    return out, stats
+
+
+def build_variant(name: str, source: Path = SOURCE, out_dir: Path = OUT_DIR, indiv_loader=None, menage_loader=None) -> dict:
     """Construit une variante à partir de population.csv et l'écrit (csv + métadonnées). N'écrase jamais population.csv."""
     if name not in VARIANTS:
         raise ValueError(f"Variante inconnue : {name!r}. Variantes : {sorted(VARIANTS)}")
@@ -105,6 +158,10 @@ def build_variant(name: str, source: Path = SOURCE, out_dir: Path = OUT_DIR, ind
     if name == "pauvre_seul":
         new, stats = variant_pauvre_seul(pop)
         note = "Seule la colonne eligible_baseline change. Les simulations S1/S2 doivent être rejouées avec le même ensemble éligible (D13a)."
+    elif name == "dam_sans_g9":
+        new, stats = variant_dam_sans_g9(pop, (menage_loader or _load_menage_dam)())
+        note = ("baseline_consumption et equiv_consumption changent : rejouer la simulation avec cette population (le validateur compare "
+                "ces colonnes). eligible_baseline reste le drapeau HCP.")
     else:
         new, stats = variant_enfants_18(pop, (indiv_loader or _load_individus)())
         note = "Seule la colonne children_count change. La simulation existante reste valide si la règle S2 n'utilise pas les enfants."
