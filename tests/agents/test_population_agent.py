@@ -45,6 +45,13 @@ def test_confirme_ecrit_et_sauvegarde_l_ancien(proj):
     assert r["stats"]["identical_to_existing_population_csv"] is True
 
 
+def test_journal_de_construction_meme_format_que_le_script(proj):
+    pc.build_population(confirmed=True)
+    log = (proj / "outputs/build/population_build_log.md").read_text(encoding="utf-8")
+    assert "- Lignes : 3\n" in log and "- Ménages Pauvre (drapeau HCP) : 1\n" in log
+    assert "- Ménages dont la taille != nombre d'individus : 0" in log
+
+
 def test_comparaison_detecte_une_difference(proj):
     pc.build_population(confirmed=True)
     f = proj / "data/processed/population.csv"

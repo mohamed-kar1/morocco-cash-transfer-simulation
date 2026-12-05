@@ -152,10 +152,16 @@ def build_population(confirmed: bool = False) -> dict:
     pw.to_csv(bp.PERSON_WEIGHTS_CSV, index=False, encoding="utf-8")
     log.step("Export de population.csv", len(pop), len(pop), str(bp.OUT_CSV))
     log.step("Export de person_weights.csv (coef_indiv, fichier interne, D14)", len(pw), len(pw), str(bp.PERSON_WEIGHTS_CSV))
-    log.write(bp.LOG_MD, {"Lignes": stats["rows"], "Somme de household_weight": stats["weight_sum"],
-                          "Ménages Pauvre": stats["poor"], "Ménages éligibles": stats["eligible"],
-                          "Enfants de moins de 15 ans": stats["children_under_15"],
-                          "Somme de coef_indiv": stats["person_weight_sum"]})
+    fmt = lambda n: f"{int(n):,}".replace(",", " ")  # même format que build_population.py (journal identique)
+    log.write(bp.LOG_MD, {
+        "Lignes": fmt(stats["rows"]),
+        "Somme de household_weight": fmt(stats["weight_sum"]),
+        "Ménages Pauvre (drapeau HCP)": fmt(stats["poor"]),
+        "Ménages éligibles (Pauvre ou Vulnérable)": fmt(stats["eligible"]),
+        "Enfants de moins de 15 ans": fmt(stats["children_under_15"]),
+        "Somme de coef_indiv (personnes représentées)": fmt(stats["person_weight_sum"]),
+        "Ménages dont la taille != nombre d'individus": stats["size_mismatch"],
+    })
     return {"ok": True, "status": "written", "stats": stats,
             "files": {"population": bp.OUT_CSV.as_posix(), "person_weights": bp.PERSON_WEIGHTS_CSV.as_posix(),
                       "log": bp.LOG_MD.as_posix()},

@@ -30,4 +30,5 @@ __pycache__/
 # Éditeurs et systèmes
 .DS_Store
 .idea/
-.vscode/outputs/agents/journal.jsonl
+.vscode/
+outputs/agents/journal.jsonl
