@@ -123,3 +123,10 @@ def test_schema_mcp_contraint_budget_basis():
     for name in ("ana_compute_metrics", "ana_publish_metrics"):
         prop = tools[name].inputSchema["properties"]["budget_basis"]
         assert prop["enum"] == ["weighted", "sample"], name
+
+
+def test_resume_conserve_les_deux_bases_sans_ecraser(proj):
+    r = core.compute_metrics("data/mock/simulation_results_mock.csv", "data/mock/population_mock.csv", None, 48000, "sample")
+    s1 = r["summary_by_scenario"]["S1"]
+    assert "coverage_eligible_menage" in s1 and "coverage_eligible_personne" in s1 and "coverage_eligible" not in s1
+    assert "poverty_headcount" in s1  # base personne, clé inchangée

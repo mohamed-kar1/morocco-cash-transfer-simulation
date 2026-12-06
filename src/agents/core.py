@@ -94,18 +94,28 @@ def check_simulation(simulation_path: str, population_path: str = "data/processe
             "scenarios": sorted(sim["scenario_id"].unique().tolist())}
 
 
+PERSON_ONLY = ("poverty_headcount", "poverty_gap", "gini", "mean_equiv_consumption")
+
+
 def _summarize(scenario: pd.DataFrame) -> dict:
-    """Moyenne sur les réplications des indicateurs clés, par scénario (base personne pour la pauvreté)."""
+    """Moyenne sur les réplications des indicateurs clés, par scénario.
+    Pauvreté, écart, Gini, consommation : base personne, clés inchangées. Les autres indicateurs existent en base
+    ménage ET personne : chaque base est conservée et suffixée (_menage, _personne), pour ne jamais en écraser une."""
     df = scenario[scenario["metric"].isin(KEY_METRICS)].copy()
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
     out: dict = {}
+    n_bases = df.groupby(["scenario_id", "metric"])["weighting_basis"].nunique()
     for (sc, metric, basis), g in df.groupby(["scenario_id", "metric", "weighting_basis"]):
-        if metric in ("poverty_headcount", "poverty_gap", "gini", "mean_equiv_consumption") and not str(basis).startswith("personne"):
-            continue
-        if g["value"].isna().all():
-            out.setdefault(sc, {})[metric] = None
+        basis = str(basis)
+        if metric in PERSON_ONLY:
+            if not basis.startswith("personne"):
+                continue
+            key = metric
+        elif n_bases[(sc, metric)] > 1:
+            key = f"{metric}_{'personne' if basis.startswith('personne') else 'menage'}"
         else:
-            out.setdefault(sc, {})[metric] = round(float(g["value"].mean()), 6)
+            key = metric
+        out.setdefault(sc, {})[key] = None if g["value"].isna().all() else round(float(g["value"].mean()), 6)
     return out
 
 
