@@ -119,6 +119,23 @@ def _summarize(scenario: pd.DataFrame) -> dict:
     return out
 
 
+def run_status(simulation_path: str) -> dict:
+    """Statut du run, lu dans le run_metadata*.json situé à côté de la simulation (déterministe, pas décidé par le
+    modèle) : 'reportable' (reportable == true), 'not_reportable', ou 'unknown' (aucun ou plusieurs fichiers, illisible)."""
+    folder = safe_path(simulation_path).parent
+    files = [folder / "run_metadata.json"] if (folder / "run_metadata.json").exists() else sorted(folder.glob("run_metadata_*.json"))
+    if len(files) != 1:
+        return {"status": "unknown", "metadata_file": None,
+                "reason": "aucun run_metadata trouvé à côté de la simulation" if not files else "plusieurs run_metadata trouvés"}
+    try:
+        meta = json.loads(files[0].read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {"status": "unknown", "metadata_file": files[0].name, "reason": "run_metadata illisible"}
+    ok = isinstance(meta, dict) and meta.get("reportable") is True
+    return {"status": "reportable" if ok else "not_reportable", "metadata_file": files[0].name,
+            "mode": meta.get("mode") if isinstance(meta, dict) else None}
+
+
 def compute_metrics(simulation_path: str, population_path: str = REAL_POP,
                     person_weights_path: str | None = None,
                     annual_budget: float | None = None, budget_basis: str = "weighted") -> dict:
@@ -139,6 +156,7 @@ def compute_metrics(simulation_path: str, population_path: str = REAL_POP,
         "group_rows": int(len(groups)),
         "small_groups": sorted({f"{r.subgroup_dimension}={r.subgroup_value}" for r in small.itertuples()}),
         "person_basis": "coef_indiv" if pw is not None else "approximation household_weight x taille",
+        "run_status": run_status(simulation_path),
         "summary_by_scenario": _summarize(scenario),
     }
 
