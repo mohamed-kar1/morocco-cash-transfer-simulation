@@ -29,7 +29,7 @@ Propriétaire : P1 = Personne 1, P2 = Personne 2, P1+P2 = décision commune.
 | D15 | Format de `simulation_results.csv` (unités, grain, définitions) | P1+P2 | Décidée (P1) : convention exigée par l'analyse, à communiquer à P2 |
 | D16 | Référence du ciblage (bénéficiaires, couverture, erreurs d'inclusion et d'exclusion) | P1 | Décidée (P1) : référence = ménages `Pauvre` |
 | D17 | Base de temps et pondération des indicateurs de la partie B | P1 | Décidée (P1) : moyenne des 12 mois ; coût-efficacité en poids ménage x taille |
-| D18 | Interface entre les quatre agents (MCP proposé par P2) | P1+P2 | En attente de l'accord de P1 et du professeur |
+| D18 | Interface entre les quatre agents (MCP proposé par P2) | P1+P2 | Préfixes et validation dans les outils : codés côté P1, à confirmer avec P2 ; format des messages en attente. Choix techniques libres (confirmé, 6 déc.) |
 
 ---
 

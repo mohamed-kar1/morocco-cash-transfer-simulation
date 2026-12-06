@@ -101,7 +101,11 @@ Définitions du HCP utiles à la partie B (même page) : le taux de pauvreté es
 | `python -m src.population.build_population` | Construction, validation et export de `population.csv` et de `person_weights.csv` |
 | `python -m src.analysis.export --mock` | Indicateurs de la partie B sur les fichiers fictifs (sorties suffixées `_mock`) |
 | `python -m src.analysis.export --simulation ... --budget ...` | Indicateurs sur la vraie simulation de Personne 2 |
-| `pytest` | 89 tests (population, mock, indicateurs, ciblage, sous-groupes, export) |
+| `python -m src.population.sensitivities --variant NOM` | Variante de sensibilité (`pauvre_seul`, `dam_sans_g9`, `enfants_18`, `calage_taille`), écrite dans `data/processed/sensitivity/` |
+| `python -m tools.diff_population` | Compare la population reconstruite au fichier existant (0 différence attendue) |
+| `python -m src.agents.run_analyste` / `run_generateur` | Agents à modèle de langage (voir section 8) |
+| `python -m src.agents.confirm list` / `approve ID` | Approbation humaine d'une écriture demandée par un outil sensible |
+| `pytest` | 162 tests (population, sensibilités, indicateurs, ciblage, sous-groupes, export, agents) |
 
 Contrôles bloquants du script de construction : 15 970 lignes, somme des poids 7 190 456, taille du ménage égale au nombre d'individus pour tous les ménages, 20 312 enfants de moins de 15 ans, 12 régions, 499 `Pauvre`, 1 998 éligibles.
 
@@ -142,6 +146,20 @@ Milieu, région, taille du ménage (1 à 6, puis 7+), présence d'enfants et él
 - Les indicateurs, le ciblage, le coût et les sous-groupes sont testés sur de petits exemples dont les résultats sont calculés à la main (Gini de [1, 2, 3, 4] = 0,25, par exemple).
 - Le Gini de départ (0,395 par personne) doit être comparé à la publication du HCP avant d'être cité.
 
+### 5.7 Sensibilités sur la population (D13)
+
+Chaque variante modifie **un seul** choix de construction, est écrite dans `data/processed/sensitivity/` avec un fichier de métadonnées (source, règle, effectifs, sha256) et ne touche jamais à `population.csv`. Résultats mesurés sur le fichier réel :
+
+| Variante | Ce qui change | Effet mesuré | Rejeu de la simulation |
+|---|---|---|---|
+| a. `pauvre_seul` | `eligible_baseline` | éligibles : 1 998 → 499 | oui |
+| b. `dam_sans_g9` | `baseline_consumption`, `equiv_consumption` | pauvres : 499 → 526 (27 ménages, tous déjà éligibles) ; consommation moyenne pondérée : 6 359,77 → 6 134,52 MAD/mois | oui |
+| c. `enfants_18` | `children_count` | enfants : 20 312 → 24 515 ; ménages avec enfants : 9 905 → 10 959 | non, tant que S2 n'utilise pas les enfants |
+| d. `calage_taille` | `household_weight` | ménages d'une personne : 3,89 % → 7,20 % ; taux de pauvreté par ménage : 2,998 % → 2,856 % | oui |
+| e. « pauvre au moins un mois » | mesure sur 12 mois | à faire sur les résultats de la simulation | non |
+
+Le validateur de simulation compare à `population.csv` les colonnes `eligible_baseline` et `household_weight` et, par l'identité comptable des ressources, `baseline_consumption` : une simulation jouée sur la population de base est donc refusée avec les variantes a, b et d. Personne 2 rejoue la simulation avec chaque variante, avec le même budget en MAD absolus, les mêmes graines et les mêmes chocs. Les taux de la variante d sont calculés par ménage ; ils ne se comparent pas à un taux officiel par personne.
+
 ## 6. Limites
 
 - **Année** : données de 2014, plus de dix ans avant la simulation ; la population décrite n'est pas celle d'aujourd'hui.
@@ -159,4 +177,29 @@ Milieu, région, taille du ménage (1 à 6, puis 7+), présence d'enfants et él
 
 ## 7. Décisions encore ouvertes
 
-D9 (budget), D10 (formules S2 et S3), D11 (chocs et réponse de consommation) : Personne 2. D12 (petits groupes), D13 (sensibilité), D14 (`poverty_line` et `coef_indiv`), D15 (format de `simulation_results.csv`) et D16 (référence du ciblage) et D17 (base de temps) sont décidées côté P1 sans changer le contrat partagé. Le nombre de réplications et les paramètres de simulation restent à Personne 2. D6 et la convention de D15 sont à communiquer à Personne 2 avant l'intégration (M2).
+D9 à D11 et D13 (nombre de réplications) sont à fixer avec Personne 2. **Propositions de travail de Personne 2, présentées comme des hypothèses et non comme des faits, avec une grille de sensibilité :**
+
+| Décision | Proposition de P2 | Statut |
+|---|---|---|
+| D9 budget | fixé une fois en MAD absolus sur la population de base ; principal 0,5 % de la consommation annuelle pondérée (2 743 778 411,86 MAD), sensibilités 0,25 % et 1 % ; 12 mensualités égales ; dépassement proportionnel | à confirmer |
+| D10 règles | S1 même somme ; S2 proportionnelle à la taille (ou taille et enfants) ; S3 fermeture de l'écart de pauvreté des 499 `Pauvre`, plafonnée par le budget | à confirmer |
+| D11 chocs et consommation | probabilité mensuelle 10 %, ampleur 5 à 20 % de la consommation de base, négatifs ; part consommée du transfert 0,75 (sensibilités 0,5 et 1,0) ; hypothèses arbitraires, non estimées sur l'ENCDM | à confirmer |
+| D13 réplications | 10 pour le cas principal, 3 pour les sensibilités | à confirmer |
+
+Conséquence à connaître : avec une part consommée inférieure à 1, S3 ne fait passer aucun ménage au-dessus du seuil ; son effet se lit sur l'écart de pauvreté, pas sur le taux. Tant que ces paramètres ne sont pas validés, tout run est « de développement » (`reportable=false`) et ses chiffres ne sont pas des résultats.
+
+D12, D14 à D17 sont décidées côté P1 sans changer le contrat partagé. D6 et la convention de D15 ont été communiquées à Personne 2. D18 (interface entre agents) : préfixes d'outils `sim_`, `pop_`, `ana_` et validation humaine dans les outils sensibles mis en œuvre côté P1 ; format des messages entre agents (`run_label`, `statut`, chemins) proposé, non tranché.
+
+## 8. Couche agentique (Personne 1)
+
+Deux agents à modèle de langage (Gemini) pilotent des serveurs MCP (FastMCP) via un graphe LangGraph. Le principe : **les chiffres viennent toujours du code testé, jamais du modèle.**
+
+| Agent | Outils (préfixe) | Outil sensible |
+|---|---|---|
+| Analyste-Impact-Distributionnel | `ana_check_population`, `ana_check_simulation`, `ana_compute_metrics`, `ana_publish_metrics`, `ana_read_decisions`, `ana_read_run_metadata` | `ana_publish_metrics` |
+| Générateur-Population | `pop_list_raw_files`, `pop_inspect_data`, `pop_compare_rgph`, `pop_build_population`, `pop_build_sensitivity_population` | `pop_build_population` |
+
+- **Validation humaine à deux niveaux** : le nœud `gate` du graphe interrompt l'exécution et demande l'accord ; l'outil lui-même exige `confirmed=true` et un jeton d'approbation humaine (usage unique, 15 min, lié aux arguments), ce qui tient aussi si l'outil est appelé directement par MCP. Le jeton ne peut être ni créé ni approuvé par le modèle. Limite : le magasin de jetons est un fichier local ; la protection vise le modèle, pas un utilisateur malveillant de la machine.
+- **`ana_read_run_metadata`** refuse tout run dont `reportable` n'est pas exactement `true` et compare le sha256 de la population du run à celle du dépôt.
+- **Journal** : `outputs/agents/journal.jsonl` trace chaque appel d'outil et chaque décision (non versionné).
+- **Limites** : le déroulé des agents est assez prévisible ; seul `gemini-3.5-flash-lite` a été testé ; les deux agents ne sont pas encore reliés à ceux de Personne 2.
