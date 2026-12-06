@@ -234,6 +234,6 @@ def read_run_metadata(path: str, population_path: str = REAL_POP) -> dict:
     out["population_matches_local"] = None if (expected is None or local is None) else expected == local
     out["warnings"] = [] if out["population_matches_local"] is not False else [
         "La population du run n'a pas le même sha256 que le fichier local : ne pas analyser avant d'avoir aligné les versions."]
-    out["warnings"] += [f"configs.{k}.status = {v}" for k, v in out["config_status"].items() if v and v != "validated"]
+    out["warnings"] += [f"configs.{k}.status = {v}" for k, v in out["config_status"].items() if v and v not in ("validated", "approved")]
     out["ok"] = True
     return out

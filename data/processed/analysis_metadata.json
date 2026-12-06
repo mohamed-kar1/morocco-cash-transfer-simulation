@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-06T13:38:00+00:00",
+  "mode": "réel",
+  "inputs": {
+    "population": {
+      "path": "data\\processed\\population.csv",
+      "sha256": "7433a42e6fa115e005c451634245507a0409e4c5ed4bdac3d7b37decd3640bee"
+    },
+    "simulation_results": {
+      "path": "outputs\\final\\simulation_results.csv",
+      "sha256": "1b29af213d63ae55eac5172e3dc71191de8ce998487dfb774d6131a746c54ec7"
+    },
+    "person_weights": {
+      "path": "data\\processed\\person_weights.csv",
+      "sha256": "e79afa77e8f1c336f031ff7dae1ab55171f64bced7a04f901a32c0c470751e76"
+    }
+  },
+  "input_rows": {
+    "population": 15970,
+    "simulation_results": 7665600
+  },
+  "runs": [
+    "R1",
+    "R10",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+  ],
+  "scenarios": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "annual_budget": 2743778411.864933,
+  "budget_basis": "weighted",
+  "small_group_min_households": 500,
+  "person_basis": "coef_indiv (person_weights.csv)",
+  "outputs": {
+    "scenario_metrics_rows": 988,
+    "group_impacts_rows": 14275
+  }
+}

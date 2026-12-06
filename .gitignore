@@ -33,3 +33,5 @@ __pycache__/
 .vscode/
 outputs/agents/
 outputs/dev/
+outputs/final/ 
+outputs/replays/

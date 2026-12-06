@@ -102,3 +102,8 @@ def test_outil_mcp_expose_et_refuse_le_dev():
 
         shutil.rmtree(d, ignore_errors=True)
     assert "not_reportable" in str(out)
+
+
+def test_statut_approved_n_est_pas_un_avertissement(proj):
+    r = core.read_run_metadata(_write(_meta(configs={"shocks": {"status": "approved"}, "scenarios": {"status": "validated"}})))
+    assert not any("status" in w for w in r["warnings"])
