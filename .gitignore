@@ -8,8 +8,7 @@ data/interim/*
 !data/interim/.gitkeep
 
 # Données dérivées des microdonnées (reproductibles avec build_population.py).
-# person_weights.csv : fichier interne de la partie analyse, jamais poussé.
-data/processed/person_weights.csv
+
 # population.csv : suivi par défaut (dépôt privé partagé avec Personne 2).
 # Dépôt public ou licence restrictive : décommenter la ligne suivante.
 # data/processed/population.csv

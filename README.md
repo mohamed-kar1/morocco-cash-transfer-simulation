@@ -37,8 +37,8 @@ Source : ENCDM 2014 et RGPH 2014, Haut-Commissariat au Plan (HCP), page « Micro
 
 - **ENCDM 2014** (fichiers Ménage et Individus, nomenclature, note technique, environ 37 Mo) : dans le dépôt, `data/raw/encdm_2014/`. Elle suffit à reproduire `population.csv`.
 - **RGPH 2014** : pas dans le dépôt (volume). Seul le fichier Ménage au format SPSS (environ 53 Mo) est utilisé, par `compare_rgph` (contrôle de représentativité) ; à télécharger sur le site du HCP et à placer dans `data/raw/rgph_2014/`. Le fichier Individu (307 Mo) n'est pas utilisé.
-- `population.csv` est un fichier dérivé, calculé par `build_population.py`. `person_weights.csv` (fichier interne de l'analyse) n'est pas versionné.
-
+- `population.csv` est un fichier dérivé, calculé par `build_population.py`. 
+`person_weights.csv` (poids personne, une valeur par ménage) est versionné avec population.csv.
 Voir aussi `data/raw/README.md`.
 
 ## Première étape : inspection de l'ENCDM 2014
