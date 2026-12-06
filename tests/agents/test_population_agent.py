@@ -70,6 +70,8 @@ def test_comparaison_detecte_une_difference(proj):
 
 def test_controles_reels_refusent_des_donnees_incoherentes(proj, monkeypatch):
     monkeypatch.undo()  # retire les patchs : les chiffres de la note HCP s'appliquent
+    monkeypatch.setenv("CONFIRMATIONS_PATH", str(proj / "confirmations.json"))  # undo a retiré l'isolation
+    monkeypatch.setenv("AGENTS_JOURNAL", str(proj / "journal.jsonl"))
     monkeypatch.chdir(proj)
     monkeypatch.setattr(pc, "_load_sources", _frames)
     r = pc.build_population(confirmed=True, confirmation_token=_token())
