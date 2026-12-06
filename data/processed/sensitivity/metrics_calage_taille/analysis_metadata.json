@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-12-06T13:46:12+00:00",
+  "mode": "réel",
+  "inputs": {
+    "population": {
+      "path": "data\\processed\\sensitivity\\population_calage_taille.csv",
+      "sha256": "74188041e605eb19a11bc8c60ae4ec60725841dc84ca91c1acfb4994450d848f"
+    },
+    "simulation_results": {
+      "path": "C:\\Users\\ELITEBOOK\\Desktop\\morocco-cash-transfer-simulation\\outputs\\replays\\simulation_results_calage_taille.csv",
+      "sha256": "7837aed5e162e6d282edb8493c14e71f5f2dd39ae0b544527a8cad2033b7674c"
+    },
+    "person_weights": {
+      "path": "data\\processed\\sensitivity\\person_weights_calage_taille.csv",
+      "sha256": "39e60cec702fcf293bfa6dfb35b26efd36b999edcb4e0ae150cf5f4d1401499e"
+    }
+  },
+  "input_rows": {
+    "population": 15970,
+    "simulation_results": 2299680
+  },
+  "runs": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "scenarios": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "annual_budget": 2743778411.864933,
+  "budget_basis": "weighted",
+  "small_group_min_households": 500,
+  "person_basis": "coef_indiv (person_weights.csv)",
+  "outputs": {
+    "scenario_metrics_rows": 302,
+    "group_impacts_rows": 4475
+  }
+}

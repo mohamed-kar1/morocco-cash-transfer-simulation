@@ -1,0 +1,303 @@
+run_id,scenario_id,metric,value,weighting_basis,time_basis,denominator,notes
+R1,S0,gini,0.43483713643156663,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S0,gini,0.40284736085765893,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S0,mean_equiv_consumption,1701.9129950822078,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S0,mean_equiv_consumption,1336.0391014117442,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S0,poverty_gap,0.005621065710970432,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S0,poverty_gap,0.009894245545021699,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S0,poverty_headcount,0.030191309866421264,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S0,poverty_headcount,0.05018416821098172,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S1,budget_utilization,0.9999991795412795,ménage,12 mois cumulés,2743778411.864933,dépenses / budget annuel (base weighted) ; dénominateur : budget annuel en MAD
+R1,S1,coverage_eligible,1.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires éligibles / éligibles ; dénominateur : ménages éligibles
+R1,S1,coverage_eligible,1.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires éligibles / éligibles ; dénominateur : personnes éligibles
+R1,S1,exclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : ménages pauvres
+R1,S1,exclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : personnes pauvres
+R1,S1,fiscal_cost_annual,2743776160.708008,ménage,12 mois cumulés,7190456.0,"MAD payés sur 12 mois, pondérés par household_weight (annuel = cumulé) ; dénominateur : ménages représentés"
+R1,S1,fiscal_cost_annual_sample,6606826.5600000005,non pondéré,12 mois cumulés,15970.0,"MAD payés sur 12 mois, somme brute sur l'échantillon ; dénominateur : ménages de l'échantillon"
+R1,S1,fiscal_cost_monthly_mean,228648013.39233398,ménage,moyenne mensuelle sur 12 mois,7190456.0,"MAD par mois en moyenne, pondérés par household_weight ; dénominateur : ménages représentés"
+R1,S1,gini,0.43164841811645427,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S1,gini,0.39798589537917617,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S1,gini_change_vs_S0,-0.00318871831511236,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S1,gini_change_vs_S0,-0.004861465478482763,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S1,inclusion_error,0.7525140707004045,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : ménages bénéficiaires
+R1,S1,inclusion_error,0.7209347234549734,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : personnes bénéficiaires
+R1,S1,mean_equiv_consumption,1706.0753646053447,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S1,mean_equiv_consumption,1341.39780426872,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S1,mean_equiv_consumption_change_vs_S0,4.162369523136931,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S1,mean_equiv_consumption_change_vs_S0,5.358702856975697,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S1,poverty_gap,0.0035140217123857797,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S1,poverty_gap,0.006697156058370592,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S1,poverty_gap_change_vs_S0,-0.002107043998584652,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S1,poverty_gap_change_vs_S0,-0.0031970894866511067,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S1,poverty_gap_reduction_mad,441677805.21944284,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1357191629.4022012,réduction annuelle de l'écart de pauvreté agrégé (S0 moins S) en MAD ; dénominateur : écart agrégé de S0
+R1,S1,poverty_gap_reduction_per_mad,0.1609744306202703,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),2743776160.708008,MAD d'écart de pauvreté réduits par MAD dépensé ; NaN si aucune dépense ; dénominateur : coût annuel pondéré
+R1,S1,poverty_headcount,0.020100923323892208,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S1,poverty_headcount,0.03605457552114762,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S1,poverty_headcount_change_vs_S0,-0.010090386542529056,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S1,poverty_headcount_change_vs_S0,-0.014129592689834103,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S1,recipients_count,829757.633155516,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,7190456.0,ménages représentés recevant un transfert ; dénominateur : ménages représentés
+R1,S1,recipients_count,5505779.492891768,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,32226385.635480095,personnes représentés recevant un transfert ; dénominateur : personnes représentés
+R1,S2,budget_utilization,0.9999800685943359,ménage,12 mois cumulés,2743778411.864933,dépenses / budget annuel (base weighted) ; dénominateur : budget annuel en MAD
+R1,S2,coverage_eligible,1.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires éligibles / éligibles ; dénominateur : ménages éligibles
+R1,S2,coverage_eligible,1.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires éligibles / éligibles ; dénominateur : personnes éligibles
+R1,S2,exclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : ménages pauvres
+R1,S2,exclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : personnes pauvres
+R1,S2,fiscal_cost_annual,2743723724.5043535,ménage,12 mois cumulés,7190456.0,"MAD payés sur 12 mois, pondérés par household_weight (annuel = cumulé) ; dénominateur : ménages représentés"
+R1,S2,fiscal_cost_annual_sample,6572104.08,non pondéré,12 mois cumulés,15970.0,"MAD payés sur 12 mois, somme brute sur l'échantillon ; dénominateur : ménages de l'échantillon"
+R1,S2,fiscal_cost_monthly_mean,228643643.70869613,ménage,moyenne mensuelle sur 12 mois,7190456.0,"MAD par mois en moyenne, pondérés par household_weight ; dénominateur : ménages représentés"
+R1,S2,gini,0.4320393660768608,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S2,gini,0.39793318411847145,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S2,gini_change_vs_S0,-0.002797770354705853,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S2,gini_change_vs_S0,-0.004914176739187481,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S2,inclusion_error,0.7525140707004045,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : ménages bénéficiaires
+R1,S2,inclusion_error,0.7209347234549734,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : personnes bénéficiaires
+R1,S2,mean_equiv_consumption,1705.5385094980452,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S2,mean_equiv_consumption,1341.4067396429505,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S2,mean_equiv_consumption_change_vs_S0,3.625514415837415,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S2,mean_equiv_consumption_change_vs_S0,5.367638231206229,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S2,poverty_gap,0.0034778746880708535,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S2,poverty_gap,0.006275360157998784,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S2,poverty_gap_change_vs_S0,-0.002143191022899578,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S2,poverty_gap_change_vs_S0,-0.003618885387022915,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S2,poverty_gap_reduction_mad,498655024.7547567,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1357191629.4022012,réduction annuelle de l'écart de pauvreté agrégé (S0 moins S) en MAD ; dénominateur : écart agrégé de S0
+R1,S2,poverty_gap_reduction_per_mad,0.18174389072093525,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),2743723724.5043535,MAD d'écart de pauvreté réduits par MAD dépensé ; NaN si aucune dépense ; dénominateur : coût annuel pondéré
+R1,S2,poverty_headcount,0.020101986151055466,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S2,poverty_headcount,0.0342997265382569,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S2,poverty_headcount_change_vs_S0,-0.010089323715365799,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S2,poverty_headcount_change_vs_S0,-0.01588444167272482,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S2,recipients_count,829757.633155516,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,7190456.0,ménages représentés recevant un transfert ; dénominateur : ménages représentés
+R1,S2,recipients_count,5505779.492891768,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,32226385.635480095,personnes représentés recevant un transfert ; dénominateur : personnes représentés
+R1,S3,budget_utilization,0.4689778647329838,ménage,12 mois cumulés,2743778411.864933,dépenses / budget annuel (base weighted) ; dénominateur : budget annuel en MAD
+R1,S3,coverage_eligible,0.2474859292995954,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires éligibles / éligibles ; dénominateur : ménages éligibles
+R1,S3,coverage_eligible,0.2790652765450264,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires éligibles / éligibles ; dénominateur : personnes éligibles
+R1,S3,exclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : ménages pauvres
+R1,S3,exclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : personnes pauvres
+R1,S3,fiscal_cost_annual,1286771340.8968737,ménage,12 mois cumulés,7190456.0,"MAD payés sur 12 mois, pondérés par household_weight (annuel = cumulé) ; dénominateur : ménages représentés"
+R1,S3,fiscal_cost_annual_sample,3054173.16,non pondéré,12 mois cumulés,15970.0,"MAD payés sur 12 mois, somme brute sur l'échantillon ; dénominateur : ménages de l'échantillon"
+R1,S3,fiscal_cost_monthly_mean,107230945.07473947,ménage,moyenne mensuelle sur 12 mois,7190456.0,"MAD par mois en moyenne, pondérés par household_weight ; dénominateur : ménages représentés"
+R1,S3,gini,0.43362482098613575,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S3,gini,0.40020777498602844,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S3,gini_change_vs_S0,-0.0012123154454308782,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S3,gini_change_vs_S0,-0.00263958587163049,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S3,inclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : ménages bénéficiaires
+R1,S3,inclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : personnes bénéficiaires
+R1,S3,mean_equiv_consumption,1703.3698960594872,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S3,mean_equiv_consumption,1338.6110386736377,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S3,mean_equiv_consumption_change_vs_S0,1.4569009772794743,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S3,mean_equiv_consumption_change_vs_S0,2.5719372618934813,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S3,poverty_gap,0.0016406168711049155,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S3,poverty_gap,0.0028539258919172833,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S3,poverty_gap_change_vs_S0,-0.003980448839865516,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S3,poverty_gap_change_vs_S0,-0.007040319653104416,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S3,poverty_gap_reduction_mad,965075357.7849566,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1357191629.4022012,réduction annuelle de l'écart de pauvreté agrégé (S0 moins S) en MAD ; dénominateur : écart agrégé de S0
+R1,S3,poverty_gap_reduction_per_mad,0.7499975536541741,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1286771340.8968737,MAD d'écart de pauvreté réduits par MAD dépensé ; NaN si aucune dépense ; dénominateur : coût annuel pondéré
+R1,S3,poverty_headcount,0.030191309866421264,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R1,S3,poverty_headcount,0.05018416821098172,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R1,S3,poverty_headcount_change_vs_S0,0.0,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R1,S3,poverty_headcount_change_vs_S0,0.0,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R1,S3,recipients_count,205353.33893492565,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,7190456.0,ménages représentés recevant un transfert ; dénominateur : ménages représentés
+R1,S3,recipients_count,1536471.8767797763,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,32226385.635480095,personnes représentés recevant un transfert ; dénominateur : personnes représentés
+R2,S0,gini,0.4350424418977712,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S0,gini,0.4029691112636644,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S0,mean_equiv_consumption,1702.739792714143,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S0,mean_equiv_consumption,1336.4567477850032,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S0,poverty_gap,0.005609688485523861,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S0,poverty_gap,0.00988966223135228,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S0,poverty_headcount,0.030106297190430942,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S0,poverty_headcount,0.0501151814869393,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S1,budget_utilization,0.9999991795412795,ménage,12 mois cumulés,2743778411.864933,dépenses / budget annuel (base weighted) ; dénominateur : budget annuel en MAD
+R2,S1,coverage_eligible,1.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires éligibles / éligibles ; dénominateur : ménages éligibles
+R2,S1,coverage_eligible,1.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires éligibles / éligibles ; dénominateur : personnes éligibles
+R2,S1,exclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : ménages pauvres
+R2,S1,exclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : personnes pauvres
+R2,S1,fiscal_cost_annual,2743776160.708008,ménage,12 mois cumulés,7190456.0,"MAD payés sur 12 mois, pondérés par household_weight (annuel = cumulé) ; dénominateur : ménages représentés"
+R2,S1,fiscal_cost_annual_sample,6606826.5600000005,non pondéré,12 mois cumulés,15970.0,"MAD payés sur 12 mois, somme brute sur l'échantillon ; dénominateur : ménages de l'échantillon"
+R2,S1,fiscal_cost_monthly_mean,228648013.39233398,ménage,moyenne mensuelle sur 12 mois,7190456.0,"MAD par mois en moyenne, pondérés par household_weight ; dénominateur : ménages représentés"
+R2,S1,gini,0.43185567773080835,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S1,gini,0.3981094671409666,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S1,gini_change_vs_S0,-0.003186764166962841,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S1,gini_change_vs_S0,-0.004859644122697793,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S1,inclusion_error,0.7525140707004045,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : ménages bénéficiaires
+R2,S1,inclusion_error,0.7209347234549734,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : personnes bénéficiaires
+R2,S1,mean_equiv_consumption,1706.9021663636547,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S1,mean_equiv_consumption,1341.8154578224,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S1,mean_equiv_consumption_change_vs_S0,4.1623736495116646,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S1,mean_equiv_consumption_change_vs_S0,5.358710037396804,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S1,poverty_gap,0.0035071921485782527,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S1,poverty_gap,0.006699240866512857,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S1,poverty_gap_change_vs_S0,-0.0021024963369456087,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S1,poverty_gap_change_vs_S0,-0.003190421364839423,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S1,poverty_gap_reduction_mad,440447144.71807075,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1356260182.4372807,réduction annuelle de l'écart de pauvreté agrégé (S0 moins S) en MAD ; dénominateur : écart agrégé de S0
+R2,S1,poverty_gap_reduction_per_mad,0.16052590259564656,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),2743776160.708008,MAD d'écart de pauvreté réduits par MAD dépensé ; NaN si aucune dépense ; dénominateur : coût annuel pondéré
+R2,S1,poverty_headcount,0.02009841189103843,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S1,poverty_headcount,0.03588247923721041,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S1,poverty_headcount_change_vs_S0,-0.010007885299392512,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S1,poverty_headcount_change_vs_S0,-0.01423270224972889,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S1,recipients_count,829757.633155516,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,7190456.0,ménages représentés recevant un transfert ; dénominateur : ménages représentés
+R2,S1,recipients_count,5505779.492891768,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,32226385.635480095,personnes représentés recevant un transfert ; dénominateur : personnes représentés
+R2,S2,budget_utilization,0.9999800685943359,ménage,12 mois cumulés,2743778411.864933,dépenses / budget annuel (base weighted) ; dénominateur : budget annuel en MAD
+R2,S2,coverage_eligible,1.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires éligibles / éligibles ; dénominateur : ménages éligibles
+R2,S2,coverage_eligible,1.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires éligibles / éligibles ; dénominateur : personnes éligibles
+R2,S2,exclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : ménages pauvres
+R2,S2,exclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : personnes pauvres
+R2,S2,fiscal_cost_annual,2743723724.5043535,ménage,12 mois cumulés,7190456.0,"MAD payés sur 12 mois, pondérés par household_weight (annuel = cumulé) ; dénominateur : ménages représentés"
+R2,S2,fiscal_cost_annual_sample,6572104.08,non pondéré,12 mois cumulés,15970.0,"MAD payés sur 12 mois, somme brute sur l'échantillon ; dénominateur : ménages de l'échantillon"
+R2,S2,fiscal_cost_monthly_mean,228643643.70869613,ménage,moyenne mensuelle sur 12 mois,7190456.0,"MAD par mois en moyenne, pondérés par household_weight ; dénominateur : ménages représentés"
+R2,S2,gini,0.43224574520966785,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S2,gini,0.3980559817438475,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S2,gini_change_vs_S0,-0.0027966966881033395,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S2,gini_change_vs_S0,-0.004913129519816928,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S2,inclusion_error,0.7525140707004045,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : ménages bénéficiaires
+R2,S2,inclusion_error,0.7209347234549734,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : personnes bénéficiaires
+R2,S2,mean_equiv_consumption,1706.365310967317,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S2,mean_equiv_consumption,1341.8243911552822,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S2,mean_equiv_consumption_change_vs_S0,3.62551825317405,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S2,mean_equiv_consumption_change_vs_S0,5.367643370278984,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S2,poverty_gap,0.0034690939964165677,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S2,poverty_gap,0.006266618130324037,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S2,poverty_gap_change_vs_S0,-0.0021405944891072937,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S2,poverty_gap_change_vs_S0,-0.003623044101028243,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S2,poverty_gap_reduction_mad,498785081.52311504,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1356260182.4372807,réduction annuelle de l'écart de pauvreté agrégé (S0 moins S) en MAD ; dénominateur : écart agrégé de S0
+R2,S2,poverty_gap_reduction_per_mad,0.18179129227496083,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),2743723724.5043535,MAD d'écart de pauvreté réduits par MAD dépensé ; NaN si aucune dépense ; dénominateur : coût annuel pondéré
+R2,S2,poverty_headcount,0.020198084991322075,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S2,poverty_headcount,0.03472102261288655,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S2,poverty_headcount_change_vs_S0,-0.009908212199108868,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S2,poverty_headcount_change_vs_S0,-0.015394158874052752,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S2,recipients_count,829757.633155516,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,7190456.0,ménages représentés recevant un transfert ; dénominateur : ménages représentés
+R2,S2,recipients_count,5505779.492891768,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,32226385.635480095,personnes représentés recevant un transfert ; dénominateur : personnes représentés
+R2,S3,budget_utilization,0.4689778647329838,ménage,12 mois cumulés,2743778411.864933,dépenses / budget annuel (base weighted) ; dénominateur : budget annuel en MAD
+R2,S3,coverage_eligible,0.2474859292995954,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires éligibles / éligibles ; dénominateur : ménages éligibles
+R2,S3,coverage_eligible,0.2790652765450264,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires éligibles / éligibles ; dénominateur : personnes éligibles
+R2,S3,exclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : ménages pauvres
+R2,S3,exclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : personnes pauvres
+R2,S3,fiscal_cost_annual,1286771340.8968737,ménage,12 mois cumulés,7190456.0,"MAD payés sur 12 mois, pondérés par household_weight (annuel = cumulé) ; dénominateur : ménages représentés"
+R2,S3,fiscal_cost_annual_sample,3054173.16,non pondéré,12 mois cumulés,15970.0,"MAD payés sur 12 mois, somme brute sur l'échantillon ; dénominateur : ménages de l'échantillon"
+R2,S3,fiscal_cost_monthly_mean,107230945.07473947,ménage,moyenne mensuelle sur 12 mois,7190456.0,"MAD par mois en moyenne, pondérés par household_weight ; dénominateur : ménages représentés"
+R2,S3,gini,0.43383053742279276,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S3,gini,0.4003301391266625,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S3,gini_change_vs_S0,-0.0012119044749784313,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S3,gini_change_vs_S0,-0.002638972137001927,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S3,inclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : ménages bénéficiaires
+R2,S3,inclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : personnes bénéficiaires
+R2,S3,mean_equiv_consumption,1704.1966930477543,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S3,mean_equiv_consumption,1339.028684755221,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S3,mean_equiv_consumption_change_vs_S0,1.4569003336112019,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S3,mean_equiv_consumption_change_vs_S0,2.5719369702178483,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S3,poverty_gap,0.0016292413545920122,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S3,poverty_gap,0.002849343291209247,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S3,poverty_gap_change_vs_S0,-0.003980447130931849,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S3,poverty_gap_change_vs_S0,-0.007040318940143033,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S3,poverty_gap_reduction_mad,965075183.5424755,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1356260182.4372807,réduction annuelle de l'écart de pauvreté agrégé (S0 moins S) en MAD ; dénominateur : écart agrégé de S0
+R2,S3,poverty_gap_reduction_per_mad,0.7499974182435727,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1286771340.8968737,MAD d'écart de pauvreté réduits par MAD dépensé ; NaN si aucune dépense ; dénominateur : coût annuel pondéré
+R2,S3,poverty_headcount,0.030106297190430942,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R2,S3,poverty_headcount,0.0501151814869393,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R2,S3,poverty_headcount_change_vs_S0,0.0,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R2,S3,poverty_headcount_change_vs_S0,0.0,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R2,S3,recipients_count,205353.33893492565,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,7190456.0,ménages représentés recevant un transfert ; dénominateur : ménages représentés
+R2,S3,recipients_count,1536471.8767797763,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,32226385.635480095,personnes représentés recevant un transfert ; dénominateur : personnes représentés
+R3,S0,gini,0.4348709890132745,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S0,gini,0.4028908457136926,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S0,mean_equiv_consumption,1702.314354825214,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S0,mean_equiv_consumption,1336.340090903527,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S0,poverty_gap,0.005609065917812282,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S0,poverty_gap,0.00988293317637878,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S0,poverty_headcount,0.030500791160689482,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S0,poverty_headcount,0.05067087449969106,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S1,budget_utilization,0.9999991795412795,ménage,12 mois cumulés,2743778411.864933,dépenses / budget annuel (base weighted) ; dénominateur : budget annuel en MAD
+R3,S1,coverage_eligible,1.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires éligibles / éligibles ; dénominateur : ménages éligibles
+R3,S1,coverage_eligible,1.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires éligibles / éligibles ; dénominateur : personnes éligibles
+R3,S1,exclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : ménages pauvres
+R3,S1,exclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : personnes pauvres
+R3,S1,fiscal_cost_annual,2743776160.708008,ménage,12 mois cumulés,7190456.0,"MAD payés sur 12 mois, pondérés par household_weight (annuel = cumulé) ; dénominateur : ménages représentés"
+R3,S1,fiscal_cost_annual_sample,6606826.5600000005,non pondéré,12 mois cumulés,15970.0,"MAD payés sur 12 mois, somme brute sur l'échantillon ; dénominateur : ménages de l'échantillon"
+R3,S1,fiscal_cost_monthly_mean,228648013.39233398,ménage,moyenne mensuelle sur 12 mois,7190456.0,"MAD par mois en moyenne, pondérés par household_weight ; dénominateur : ménages représentés"
+R3,S1,gini,0.4316832839271112,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S1,gini,0.39803098410770066,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S1,gini_change_vs_S0,-0.003187705086163284,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S1,gini_change_vs_S0,-0.004859861605991944,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S1,inclusion_error,0.7525140707004045,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : ménages bénéficiaires
+R3,S1,inclusion_error,0.7209347234549734,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : personnes bénéficiaires
+R3,S1,mean_equiv_consumption,1706.4767264666543,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S1,mean_equiv_consumption,1341.6987987516657,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S1,mean_equiv_consumption_change_vs_S0,4.162371641440359,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S1,mean_equiv_consumption_change_vs_S0,5.3587078481386925,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S1,poverty_gap,0.00349254824141596,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S1,poverty_gap,0.0066696903018626215,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S1,poverty_gap_change_vs_S0,-0.002116517676396322,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S1,poverty_gap_change_vs_S0,-0.003213242874516158,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S1,poverty_gap_reduction_mad,443731497.2284578,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1355605785.061097,réduction annuelle de l'écart de pauvreté agrégé (S0 moins S) en MAD ; dénominateur : écart agrégé de S0
+R3,S1,poverty_gap_reduction_per_mad,0.1617229217101867,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),2743776160.708008,MAD d'écart de pauvreté réduits par MAD dépensé ; NaN si aucune dépense ; dénominateur : coût annuel pondéré
+R3,S1,poverty_headcount,0.02011767673433168,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S1,poverty_headcount,0.03592683248228783,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S1,poverty_headcount_change_vs_S0,-0.010383114426357802,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S1,poverty_headcount_change_vs_S0,-0.01474404201740323,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S1,recipients_count,829757.633155516,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,7190456.0,ménages représentés recevant un transfert ; dénominateur : ménages représentés
+R3,S1,recipients_count,5505779.492891768,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,32226385.635480095,personnes représentés recevant un transfert ; dénominateur : personnes représentés
+R3,S2,budget_utilization,0.9999800685943359,ménage,12 mois cumulés,2743778411.864933,dépenses / budget annuel (base weighted) ; dénominateur : budget annuel en MAD
+R3,S2,coverage_eligible,1.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires éligibles / éligibles ; dénominateur : ménages éligibles
+R3,S2,coverage_eligible,1.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires éligibles / éligibles ; dénominateur : personnes éligibles
+R3,S2,exclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : ménages pauvres
+R3,S2,exclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : personnes pauvres
+R3,S2,fiscal_cost_annual,2743723724.5043535,ménage,12 mois cumulés,7190456.0,"MAD payés sur 12 mois, pondérés par household_weight (annuel = cumulé) ; dénominateur : ménages représentés"
+R3,S2,fiscal_cost_annual_sample,6572104.08,non pondéré,12 mois cumulés,15970.0,"MAD payés sur 12 mois, somme brute sur l'échantillon ; dénominateur : ménages de l'échantillon"
+R3,S2,fiscal_cost_monthly_mean,228643643.70869613,ménage,moyenne mensuelle sur 12 mois,7190456.0,"MAD par mois en moyenne, pondérés par household_weight ; dénominateur : ménages représentés"
+R3,S2,gini,0.43207396728436476,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S2,gini,0.39797781619076766,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S2,gini_change_vs_S0,-0.002797021728909721,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S2,gini_change_vs_S0,-0.004913029522924939,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S2,inclusion_error,0.7525140707004045,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : ménages bénéficiaires
+R3,S2,inclusion_error,0.7209347234549734,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : personnes bénéficiaires
+R3,S2,mean_equiv_consumption,1705.9398708685785,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S2,mean_equiv_consumption,1341.7077315040774,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S2,mean_equiv_consumption_change_vs_S0,3.6255160433645415,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S2,mean_equiv_consumption_change_vs_S0,5.3676406005504305,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S2,poverty_gap,0.0034588734464926075,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S2,poverty_gap,0.006245267938377185,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S2,poverty_gap_change_vs_S0,-0.0021501924713196742,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S2,poverty_gap_change_vs_S0,-0.003637665238001595,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S2,poverty_gap_reduction_mad,500985411.0746515,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1355605785.061097,réduction annuelle de l'écart de pauvreté agrégé (S0 moins S) en MAD ; dénominateur : écart agrégé de S0
+R3,S2,poverty_gap_reduction_per_mad,0.18259324238819022,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),2743723724.5043535,MAD d'écart de pauvreté réduits par MAD dépensé ; NaN si aucune dépense ; dénominateur : coût annuel pondéré
+R3,S2,poverty_headcount,0.02026740681156754,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S2,poverty_headcount,0.0346786126102064,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S2,poverty_headcount_change_vs_S0,-0.010233384349121941,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S2,poverty_headcount_change_vs_S0,-0.01599226188948466,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S2,recipients_count,829757.633155516,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,7190456.0,ménages représentés recevant un transfert ; dénominateur : ménages représentés
+R3,S2,recipients_count,5505779.492891768,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,32226385.635480095,personnes représentés recevant un transfert ; dénominateur : personnes représentés
+R3,S3,budget_utilization,0.4689778647329838,ménage,12 mois cumulés,2743778411.864933,dépenses / budget annuel (base weighted) ; dénominateur : budget annuel en MAD
+R3,S3,coverage_eligible,0.2474859292995954,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,829757.633155516,bénéficiaires éligibles / éligibles ; dénominateur : ménages éligibles
+R3,S3,coverage_eligible,0.2790652765450264,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,5505779.492891768,bénéficiaires éligibles / éligibles ; dénominateur : personnes éligibles
+R3,S3,exclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : ménages pauvres
+R3,S3,exclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,pauvres non bénéficiaires / pauvres (D16) ; dénominateur : personnes pauvres
+R3,S3,fiscal_cost_annual,1286771340.8968737,ménage,12 mois cumulés,7190456.0,"MAD payés sur 12 mois, pondérés par household_weight (annuel = cumulé) ; dénominateur : ménages représentés"
+R3,S3,fiscal_cost_annual_sample,3054173.16,non pondéré,12 mois cumulés,15970.0,"MAD payés sur 12 mois, somme brute sur l'échantillon ; dénominateur : ménages de l'échantillon"
+R3,S3,fiscal_cost_monthly_mean,107230945.07473947,ménage,moyenne mensuelle sur 12 mois,7190456.0,"MAD par mois en moyenne, pondérés par household_weight ; dénominateur : ménages représentés"
+R3,S3,gini,0.433658981117893,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S3,gini,0.4002519726323417,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S3,gini_change_vs_S0,-0.0012120078953814506,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S3,gini_change_vs_S0,-0.002638873081350912,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S3,inclusion_error,0.0,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,205353.33893492565,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : ménages bénéficiaires
+R3,S3,inclusion_error,0.0,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,1536471.8767797763,bénéficiaires non pauvres / bénéficiaires (D16) ; dénominateur : personnes bénéficiaires
+R3,S3,mean_equiv_consumption,1703.7712557977595,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S3,mean_equiv_consumption,1338.9120282883357,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S3,mean_equiv_consumption_change_vs_S0,1.4569009725455544,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S3,mean_equiv_consumption_change_vs_S0,2.5719373848087344,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S3,poverty_gap,0.001628617019206043,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S3,poverty_gap,0.002842613022369112,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S3,poverty_gap_change_vs_S0,-0.003980448898606239,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S3,poverty_gap_change_vs_S0,-0.007040320154009667,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S3,poverty_gap_reduction_mad,965075418.4220024,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1355605785.061097,réduction annuelle de l'écart de pauvreté agrégé (S0 moins S) en MAD ; dénominateur : écart agrégé de S0
+R3,S3,poverty_gap_reduction_per_mad,0.7499976007775782,ménage (poids ménage x taille),12 mois (écart mensuel moyen x 12),1286771340.8968737,MAD d'écart de pauvreté réduits par MAD dépensé ; NaN si aucune dépense ; dénominateur : coût annuel pondéré
+R3,S3,poverty_headcount,0.030500791160689482,ménage,moyenne des 12 mois,7190456.0,dénominateur : ménages représentés
+R3,S3,poverty_headcount,0.05067087449969106,personne,moyenne des 12 mois,32226385.635480095,dénominateur : personnes représentées
+R3,S3,poverty_headcount_change_vs_S0,0.0,ménage,moyenne des 12 mois,7190456.0,écart absolu avec S0 (scénario moins S0) ; dénominateur : ménages représentés
+R3,S3,poverty_headcount_change_vs_S0,0.0,personne,moyenne des 12 mois,32226385.635480095,écart absolu avec S0 (scénario moins S0) ; dénominateur : personnes représentées
+R3,S3,recipients_count,205353.33893492565,ménage,bénéficiaire = transfert > 0 au moins un mois sur 12,7190456.0,ménages représentés recevant un transfert ; dénominateur : ménages représentés
+R3,S3,recipients_count,1536471.8767797763,personne,bénéficiaire = transfert > 0 au moins un mois sur 12,32226385.635480095,personnes représentés recevant un transfert ; dénominateur : personnes représentés
+population,baseline,gini,0.43481200799681163,ménage,DAM / 12 (valeur annuelle ramenée au mois),7190456.0,dénominateur : ménages représentés
+population,baseline,gini,0.402829978281219,personne,DAM / 12 (valeur annuelle ramenée au mois),32226385.635480095,dénominateur : personnes représentées
+population,baseline,mean_equiv_consumption,1723.764055653967,ménage,DAM / 12 (valeur annuelle ramenée au mois),7190456.0,dénominateur : ménages représentés
+population,baseline,mean_equiv_consumption,1353.167984675452,personne,DAM / 12 (valeur annuelle ramenée au mois),32226385.635480095,dénominateur : personnes représentées
+population,baseline,poverty_gap,0.005307328471028788,ménage,DAM / 12 (valeur annuelle ramenée au mois),7190456.0,dénominateur : ménages représentés
+population,baseline,poverty_gap,0.009387182326413166,personne,DAM / 12 (valeur annuelle ramenée au mois),32226385.635480095,dénominateur : personnes représentées
+population,baseline,poverty_headcount,0.02855915381930237,ménage,DAM / 12 (valeur annuelle ramenée au mois),7190456.0,dénominateur : ménages représentés
+population,baseline,poverty_headcount,0.047677449595469865,personne,DAM / 12 (valeur annuelle ramenée au mois),32226385.635480095,dénominateur : personnes représentées

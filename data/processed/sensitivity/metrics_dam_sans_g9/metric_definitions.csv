@@ -1,0 +1,19 @@
+metric,appears_in,unit,definition
+poverty_headcount,"scenario_metrics, group_impacts",part (0 à 1),Part pondérée des ménages (ou des personnes) dont la consommation équivalente par personne et par mois est strictement sous le seuil HCP du milieu (D5).
+poverty_gap,"scenario_metrics, group_impacts",part du seuil (0 à 1),"Écart moyen au seuil, en part du seuil, tous ménages confondus (0 pour les non-pauvres)."
+gini,"scenario_metrics, group_impacts",indice (0 à 1),Coefficient de Gini pondéré de la consommation équivalente par personne.
+mean_equiv_consumption,"scenario_metrics, group_impacts",MAD 2014 par personne et par mois,Consommation équivalente moyenne pondérée.
+coverage_eligible,scenario_metrics,part (0 à 1),Bénéficiaires éligibles / éligibles (eligible_baseline = 1) ; bénéficiaire = transfert > 0 au moins un mois (D16).
+exclusion_error,scenario_metrics,part (0 à 1),Ménages (ou personnes) pauvres au départ non bénéficiaires / pauvres au départ (D16).
+inclusion_error,scenario_metrics,part (0 à 1),Bénéficiaires non pauvres au départ / bénéficiaires (D16). Vide s'il n'y a aucun bénéficiaire.
+recipients_count,scenario_metrics,ménages ou personnes représentés,Nombre pondéré de bénéficiaires (transfert > 0 au moins un mois).
+fiscal_cost_annual,scenario_metrics,MAD par an,"Transferts payés sur 12 mois, pondérés par household_weight (annuel = cumulé sur l'horizon)."
+fiscal_cost_monthly_mean,scenario_metrics,MAD par mois,Coût annuel pondéré divisé par 12.
+fiscal_cost_annual_sample,scenario_metrics,MAD par an,"Transferts payés sur 12 mois, somme brute sur les ménages de l'échantillon (non pondérée)."
+budget_utilization,scenario_metrics,part (0 à 1),"Dépenses / budget annuel commun, dans la base indiquée dans notes (D9, D15). Présent seulement si un budget est fourni."
+poverty_gap_reduction_mad,scenario_metrics,MAD par an,"Écart de pauvreté agrégé de S0 moins celui du scénario, x 12 mois, pondéré par household_weight x taille."
+poverty_gap_reduction_per_mad,scenario_metrics,MAD d'écart réduits par MAD dépensé,"poverty_gap_reduction_mad / fiscal_cost_annual. Vide si la dépense est nulle (D16, B6)."
+group_households_unweighted,group_impacts,ménages,"Effectif non pondéré du groupe dans l'échantillon (sert à signaler les petits groupes, D12)."
+group_households_weighted,group_impacts,ménages représentés,Somme de household_weight dans le groupe.
+group_persons_weighted,group_impacts,personnes représentées,"Somme du poids personne (coef_indiv, D14) dans le groupe."
+<indicateur>_change_vs_S0,"scenario_metrics, group_impacts",unité de l'indicateur,Écart absolu avec S0 dans la même réplication (scénario moins S0). Absent pour S0.
