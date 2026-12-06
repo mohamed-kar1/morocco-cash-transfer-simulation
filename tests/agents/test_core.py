@@ -21,6 +21,14 @@ def proj(tmp_path, monkeypatch):
     return tmp_path
 
 
+def _token(out_dir):
+    from src.agents import confirmation as cf
+
+    args = {"simulation_path": "data/mock/simulation_results_mock.csv", "population_path": "data/mock/population_mock.csv",
+            "annual_budget": 48000, "budget_basis": "sample", "out_dir": out_dir}
+    return cf.issue("ana_publish_metrics", core.publish_metrics, args, by="test")
+
+
 def test_safe_path_refuse_hors_liste_blanche(proj):
     with pytest.raises(ValueError):
         core.safe_path("../../piege.txt")
@@ -59,7 +67,8 @@ def test_publish_sans_confirmation_n_ecrit_pas(proj):
 
 def test_publish_confirme_ecrit_les_fichiers(proj):
     r = core.publish_metrics("data/mock/simulation_results_mock.csv", "data/mock/population_mock.csv", None, 48000, "sample",
-                             out_dir="data/mock", confirmed=True)
+                             out_dir="data/mock", confirmed=True,
+                             confirmation_token=_token("data/mock"))
     assert r["status"] == "written"
     assert Path("data/mock/scenario_metrics.csv").exists() and Path("data/mock/group_impacts.csv").exists()
 
@@ -67,7 +76,7 @@ def test_publish_confirme_ecrit_les_fichiers(proj):
 def test_publish_refuse_un_dossier_hors_liste_blanche(proj):
     with pytest.raises(ValueError):
         core.publish_metrics("data/mock/simulation_results_mock.csv", "data/mock/population_mock.csv", None, 48000, "sample",
-                             out_dir="../dehors", confirmed=True)
+                             out_dir="../dehors", confirmed=True, confirmation_token="x")
 
 
 def test_read_decisions(proj):
@@ -101,7 +110,7 @@ def test_budget_basis_invalide_est_refuse_avec_les_valeurs_permises(proj):
     r = core.compute_metrics("data/mock/simulation_results_mock.csv", "data/mock/population_mock.csv", None, 48000, "gross_annual")
     assert r["ok"] is False and "weighted" in r["error"] and "sample" in r["error"]
     r2 = core.publish_metrics("data/mock/simulation_results_mock.csv", "data/mock/population_mock.csv", None, 48000, "annual",
-                              out_dir="data/mock", confirmed=True)
+                              out_dir="data/mock", confirmed=True, confirmation_token="x")
     assert r2["ok"] is False and not list(Path("data/mock").glob("scenario_metrics*"))
 
 
@@ -111,6 +120,6 @@ def test_schema_mcp_contraint_budget_basis():
     from src.agents import mcp_server
 
     tools = {t.name: t for t in asyncio.run(mcp_server.mcp.list_tools())}
-    for name in ("compute_metrics", "publish_metrics"):
+    for name in ("ana_compute_metrics", "ana_publish_metrics"):
         prop = tools[name].inputSchema["properties"]["budget_basis"]
         assert prop["enum"] == ["weighted", "sample"], name

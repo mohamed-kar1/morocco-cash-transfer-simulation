@@ -13,6 +13,13 @@ from src.population import build_population as bp
 from tests.agents.fakes import FakeToolModel
 
 
+def _token():
+    """Jeton approuvé par un 'humain' (le test) pour pop_build_population."""
+    from src.agents import confirmation as cf
+
+    return cf.issue("pop_build_population", pc.build_population, {}, by="test")
+
+
 def _frames():
     menage = pd.DataFrame({
         "N_ménage": [1.0, 2.0, 3.0], "coef_ménage": [100.5, 200.0, 50.0], "coef_indiv": [400.0, 200.0, 100.0],
@@ -38,22 +45,22 @@ def test_apercu_sans_confirmation_n_ecrit_rien(proj):
 
 
 def test_confirme_ecrit_et_sauvegarde_l_ancien(proj):
-    pc.build_population(confirmed=True)
+    pc.build_population(confirmed=True, confirmation_token=_token())
     assert (proj / "data/processed/population.csv").exists() and (proj / "data/processed/person_weights.csv").exists()
-    r = pc.build_population(confirmed=True)
+    r = pc.build_population(confirmed=True, confirmation_token=_token())
     assert r["ok"] and r["backup"] and (proj / r["backup"]).exists()
     assert r["stats"]["identical_to_existing_population_csv"] is True
 
 
 def test_journal_de_construction_meme_format_que_le_script(proj):
-    pc.build_population(confirmed=True)
+    pc.build_population(confirmed=True, confirmation_token=_token())
     log = (proj / "outputs/build/population_build_log.md").read_text(encoding="utf-8")
     assert "- Lignes : 3\n" in log and "- Ménages Pauvre (drapeau HCP) : 1\n" in log
     assert "- Ménages dont la taille != nombre d'individus : 0" in log
 
 
 def test_comparaison_detecte_une_difference(proj):
-    pc.build_population(confirmed=True)
+    pc.build_population(confirmed=True, confirmation_token=_token())
     f = proj / "data/processed/population.csv"
     df = pd.read_csv(f, dtype={"household_id": str})
     df.loc[0, "baseline_consumption"] += 1
@@ -65,7 +72,7 @@ def test_controles_reels_refusent_des_donnees_incoherentes(proj, monkeypatch):
     monkeypatch.undo()  # retire les patchs : les chiffres de la note HCP s'appliquent
     monkeypatch.chdir(proj)
     monkeypatch.setattr(pc, "_load_sources", _frames)
-    r = pc.build_population(confirmed=True)
+    r = pc.build_population(confirmed=True, confirmation_token=_token())
     assert r["ok"] is False and "Contrôles échoués" in r["error"]
     assert not (proj / "data/processed/population.csv").exists()
 
@@ -79,7 +86,7 @@ def test_fichiers_absents_renvoient_une_erreur_texte(tmp_path, monkeypatch):
 
 def _graph(confirm_answer, script, tmp_path, monkeypatch):
     monkeypatch.setenv("AGENTS_JOURNAL", str(tmp_path / "j.jsonl"))
-    tool = StructuredTool.from_function(pc.build_population, name="build_population", description="test")
+    tool = StructuredTool.from_function(pc.build_population, name="pop_build_population", description="test")
     llm = FakeToolModel(script=script, seen=[], step=0)
     graph = build_graph(llm, [tool], sensitive_tools=pc.SENSITIVE_TOOLS, agent_name="generateur")
     asked = []
@@ -88,8 +95,8 @@ def _graph(confirm_answer, script, tmp_path, monkeypatch):
 
 
 def test_refus_humain_n_ecrit_rien(proj, tmp_path, monkeypatch):
-    asked, llm, _ = _graph(False, [("build_population", {"confirmed": True})], tmp_path, monkeypatch)
-    assert asked and asked[0]["tool"] == "build_population"
+    asked, llm, _ = _graph(False, [("pop_build_population", {"confirmed": True})], tmp_path, monkeypatch)
+    assert asked and asked[0]["tool"] == "pop_build_population"
     assert "needs_human_confirmation" in str(llm.seen[1].content)
     assert not (proj / "data/processed/population.csv").exists()
     ev = [e for e in read_journal(tmp_path / "j.jsonl") if e["kind"] == "human_approval"]
@@ -97,7 +104,7 @@ def test_refus_humain_n_ecrit_rien(proj, tmp_path, monkeypatch):
 
 
 def test_accord_humain_ecrit(proj, tmp_path, monkeypatch):
-    _graph(True, [("build_population", {"confirmed": True})], tmp_path, monkeypatch)
+    _graph(True, [("pop_build_population", {"confirmed": True})], tmp_path, monkeypatch)
     assert (proj / "data/processed/population.csv").exists()
 
 
@@ -109,5 +116,6 @@ def test_serveur_mcp_reel_decouverte_et_noms_distincts():
         return {t.name for t in tools}, {t.name for t in await analyste.list_tools()}
 
     names, analyste_names = asyncio.run(go())
-    assert names == {"list_raw_files", "inspect_data", "compare_rgph", "build_population", "build_sensitivity_population"}
+    assert names == {"pop_list_raw_files", "pop_inspect_data", "pop_compare_rgph", "pop_build_population",
+                     "pop_build_sensitivity_population"}
     assert not names & analyste_names

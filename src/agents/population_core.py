@@ -3,7 +3,8 @@
 Règles (mêmes principes que core.py) :
 - les chiffres viennent du code testé, jamais du modèle ;
 - aucun chemin n'est fourni par le modèle : les fichiers sont ceux du projet (liste blanche par construction) ;
-- build_population ÉCRASE population.csv : sans confirmed=True (et accord humain côté graphe) il n'écrit rien ;
+- build_population ÉCRASE population.csv : sans confirmed=True ET jeton de confirmation humaine valide (confirmation.py),
+  il n'écrit rien, même appelé directement par MCP ;
 - avant d'écraser, l'ancien population.csv est copié dans data/interim/.
 """
 from __future__ import annotations
@@ -18,12 +19,12 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.agents import confirmation as cf
 from src.population import build_population as bp
 from src.population import compare_rgph as cr
 from src.population import inspect_data as idata
 from src.population import sensitivities as sens
 
-SENSITIVE_TOOLS = {"build_population"}
 RAW_DIR = Path("data/raw")
 BACKUP_DIR = Path("data/interim")
 INSPECTION_JSON = idata.DEFAULT_OUT / "encdm_2014_inspection.json"
@@ -131,8 +132,9 @@ def _same_as_existing(pop: pd.DataFrame) -> bool | None:
     return True
 
 
-def build_population(confirmed: bool = False) -> dict:
-    """Reconstruit population.csv et person_weights.csv depuis l'ENCDM 2014. ÉCRASE les fichiers : exige confirmed=True."""
+def build_population(confirmed: bool = False, confirmation_token: str | None = None) -> dict:
+    """Reconstruit population.csv et person_weights.csv depuis l'ENCDM 2014. ÉCRASE les fichiers : exige confirmed=True
+    ET un jeton de confirmation humaine."""
     try:
         built = _compute()
     except (ValueError, FileNotFoundError) as e:
@@ -142,7 +144,12 @@ def build_population(confirmed: bool = False) -> dict:
     stats["existing_population_csv"] = bp.OUT_CSV.exists()
     if not confirmed:
         return {"ok": False, "status": "needs_human_confirmation", "preview": stats,
-                "message": "Rien n'a été écrit. Relancer avec confirmed=true après accord humain."}
+                "message": "Rien n'a été écrit. Pour écrire : confirmed=true ; un humain doit alors approuver."}
+    refusal = cf.require("pop_build_population", build_population, {}, confirmation_token)
+    if refusal:
+        refusal["preview"] = stats
+        return refusal
+    cf.consume(confirmation_token)  # usage unique, juste avant l'écriture
     backup = None
     if bp.OUT_CSV.exists():
         BACKUP_DIR.mkdir(parents=True, exist_ok=True)
@@ -176,3 +183,7 @@ def build_sensitivity_population(variant: str = "pauvre_seul") -> dict:
     except (ValueError, FileNotFoundError) as e:
         return {"ok": False, "error": str(e)}
     return {"ok": True, "variant": variant, "stats": r["stats"], "files": {"population": r["csv"].as_posix(), "metadata": r["metadata"].as_posix()}}
+
+
+# nom MCP -> fonction : le nœud gate du graphe en a besoin pour émettre le jeton après l'accord humain
+SENSITIVE_TOOLS = {"pop_build_population": build_population}

@@ -31,4 +31,4 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
-outputs/agents/journal.jsonl
+outputs/agents/

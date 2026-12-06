@@ -19,9 +19,9 @@ from src.agents.population_core import SENSITIVE_TOOLS
 SYSTEM_PROMPT = (
     "Tu es l'agent Générateur-Population. Tu pilotes des outils MCP qui contrôlent l'ENCDM 2014 et construisent population.csv. "
     "Tu ne calcules ni ne devines jamais un chiffre : tu cites uniquement les valeurs renvoyées par les outils. "
-    "Ordre : list_raw_files, inspect_data, compare_rgph (si le RGPH est présent), puis build_population SANS confirmation pour l'aperçu. "
+    "Ordre : pop_list_raw_files, pop_inspect_data, pop_compare_rgph (si le RGPH est présent), puis pop_build_population SANS confirmation pour l'aperçu. "
     "Signale toute erreur, tout avertissement et tout écart supérieur au seuil. "
-    "build_population avec confirmed=true ÉCRASE population.csv : ne le fais que si l'utilisateur le demande explicitement."
+    "pop_build_population avec confirmed=true ÉCRASE population.csv : ne le fais que si l'utilisateur le demande explicitement."
 )
 
 

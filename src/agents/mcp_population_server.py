@@ -1,7 +1,7 @@
 """Serveur MCP (FastMCP, mcp<2) de l'agent Générateur-Population.
 
 Lancement : python -m src.agents.mcp_population_server   (stdio ; les logs vont sur stderr)
-Noms d'outils distincts de ceux du serveur Analyste (list_raw_files, inspect_data, compare_rgph, build_population).
+Outils préfixés pop_ (convention avec la Personne 2 : sim_ / pop_ / ana_), distincts de ceux du serveur Analyste.
 """
 from __future__ import annotations
 
@@ -44,14 +44,14 @@ def journaled(fn):
 
 @mcp.tool()
 @journaled
-def list_raw_files() -> dict:
+def pop_list_raw_files() -> dict:
     """Liste les fichiers de data/raw (ENCDM, RGPH) et indique lesquels sont présents. Lecture seule."""
     return core.list_raw_files()
 
 
 @mcp.tool()
 @journaled
-def inspect_data(min_cell: int = 500) -> dict:
+def pop_inspect_data(min_cell: int = 500) -> dict:
     """Inspecte l'ENCDM 2014 (structure, poids, chiffres de contrôle HCP). Écrit seulement un rapport dans outputs/inspection/.
     min_cell : effectif non pondéré en dessous duquel un groupe est signalé."""
     return core.inspect_data(min_cell)
@@ -59,23 +59,24 @@ def inspect_data(min_cell: int = 500) -> dict:
 
 @mcp.tool()
 @journaled
-def compare_rgph() -> dict:
+def pop_compare_rgph() -> dict:
     """Compare les parts pondérées ENCDM et RGPH 2014 (milieu, région, taille) et renvoie l'écart maximal en points."""
     return core.compare_rgph()
 
 
 @mcp.tool()
 @journaled
-def build_population(confirmed: bool = False) -> dict:
+def pop_build_population(confirmed: bool = False, confirmation_token: str | None = None) -> dict:
     """Reconstruit population.csv depuis l'ENCDM. SENSIBLE : ÉCRASE population.csv et person_weights.csv.
     Sans confirmed=true : calcule et valide en mémoire, renvoie un aperçu, n'écrit rien.
-    Mets confirmed=true seulement si l'utilisateur demande explicitement d'écrire les fichiers."""
-    return core.build_population(confirmed)
+    Mets confirmed=true seulement si l'utilisateur demande explicitement d'écrire les fichiers ; l'écriture exige
+    aussi un jeton d'approbation humaine (ne jamais l'inventer : il est fourni après l'accord d'un humain)."""
+    return core.build_population(confirmed, confirmation_token)
 
 
 @mcp.tool()
 @journaled
-def build_sensitivity_population(variant: Literal["pauvre_seul", "dam_sans_g9", "enfants_18", "calage_taille"] = "pauvre_seul") -> dict:
+def pop_build_sensitivity_population(variant: Literal["pauvre_seul", "dam_sans_g9", "enfants_18", "calage_taille"] = "pauvre_seul") -> dict:
     """Construit une variante de sensibilité de la population (D13) dans data/processed/sensitivity/.
     'pauvre_seul' : éligibles = ménages Pauvre seulement ; 'dam_sans_g9' : consommation sans le groupe 9 ; 'enfants_18' : enfants = moins de 18 ans ; 'calage_taille' : poids recalés sur la taille du ménage (RGPH). population.csv n'est jamais modifié ; renvoie les effectifs avant/après."""
     return core.build_sensitivity_population(variant)
@@ -90,8 +91,8 @@ def projet() -> str:
 @mcp.prompt()
 def verifier_population() -> str:
     """Prompt : contrôler les données puis proposer la reconstruction."""
-    return ("Appelle list_raw_files, puis inspect_data, puis compare_rgph. Résume erreurs, avertissements et écarts. "
-            "Appelle ensuite build_population SANS confirmation pour obtenir l'aperçu et compare-le aux chiffres de contrôle. "
+    return ("Appelle pop_list_raw_files, puis pop_inspect_data, puis pop_compare_rgph. Résume erreurs, avertissements et écarts. "
+            "Appelle ensuite pop_build_population SANS confirmation pour obtenir l'aperçu et compare-le aux chiffres de contrôle. "
             "N'écris rien sans accord humain explicite. Ne cite que les valeurs renvoyées par les outils.")
 
 

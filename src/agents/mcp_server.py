@@ -1,6 +1,7 @@
 """Serveur MCP (FastMCP, SDK mcp<2) de l'agent Analyste-Impact.
 
 Lancement : python -m src.agents.mcp_server   (transport stdio)
+Outils préfixés ana_ (convention avec la Personne 2 : sim_ / pop_ / ana_).
 Sur stdout ne passe que le protocole : les logs vont sur stderr (comme dans le TP).
 """
 from __future__ import annotations
@@ -47,21 +48,21 @@ def journaled(fn):
 
 @mcp.tool()
 @journaled
-def check_population(path: str = "data/processed/population.csv") -> dict:
+def ana_check_population(path: str = "data/processed/population.csv") -> dict:
     """Contrôle le schéma de population.csv (10 colonnes du contrat) et renvoie lignes, somme des poids, éligibles."""
     return core.check_population(path)
 
 
 @mcp.tool()
 @journaled
-def check_simulation(simulation_path: str, population_path: str = "data/processed/population.csv") -> dict:
+def ana_check_simulation(simulation_path: str, population_path: str = "data/processed/population.csv") -> dict:
     """Valide simulation_results.csv contre population.csv (contrat D15). Renvoie ok ou l'erreur précise."""
     return core.check_simulation(simulation_path, population_path)
 
 
 @mcp.tool()
 @journaled
-def compute_metrics(simulation_path: str, population_path: str = "data/processed/population.csv",
+def ana_compute_metrics(simulation_path: str, population_path: str = "data/processed/population.csv",
                     person_weights_path: str | None = None,
                     annual_budget: float | None = None,
                     budget_basis: Literal["weighted", "sample"] = "weighted") -> dict:
@@ -73,22 +74,33 @@ def compute_metrics(simulation_path: str, population_path: str = "data/processed
 
 @mcp.tool()
 @journaled
-def publish_metrics(simulation_path: str, population_path: str = "data/processed/population.csv",
+def ana_publish_metrics(simulation_path: str, population_path: str = "data/processed/population.csv",
                     person_weights_path: str | None = None,
                     annual_budget: float | None = None,
                     budget_basis: Literal["weighted", "sample"] = "weighted",
-                    out_dir: str = "data/processed", confirmed: bool = False) -> dict:
-    """Écrit scenario_metrics.csv et group_impacts.csv. SENSIBLE : exige l'accord d'un humain (confirmed=true).
+                    out_dir: str = "data/processed", confirmed: bool = False,
+                    confirmation_token: str | None = None) -> dict:
+    """Écrit scenario_metrics.csv et group_impacts.csv. SENSIBLE : exige confirmed=true ET un jeton d'approbation humaine
+    (ne jamais inventer le jeton : il est fourni par le graphe après l'accord d'un humain).
     budget_basis : 'sample' pour les fichiers mock, 'weighted' pour les vraies données."""
     return core.publish_metrics(simulation_path, population_path, person_weights_path, annual_budget,
-                                budget_basis, out_dir, confirmed)
+                                budget_basis, out_dir, confirmed, confirmation_token)
 
 
 @mcp.tool()
 @journaled
-def read_decisions(max_chars: int = 6000) -> dict:
+def ana_read_decisions(max_chars: int = 6000) -> dict:
     """Lit le registre des décisions (docs/pending_decisions.md), en lecture seule."""
     return core.read_decisions(max_chars)
+
+
+@mcp.tool()
+@journaled
+def ana_read_run_metadata(path: str, population_path: str = "data/processed/population.csv") -> dict:
+    """Lit le run_metadata.json de la Personne 2 (lecture seule) : budget, graines, comptes budgétaires par scénario
+    (dont le budget non dépensé), statut des paramètres, concordance du sha256 de la population. REFUSE un run avec
+    reportable=false (run de développement) : ne jamais citer ses chiffres comme résultats."""
+    return core.read_run_metadata(path, population_path)
 
 
 @mcp.resource("info://projet")
@@ -100,9 +112,9 @@ def projet() -> str:
 @mcp.prompt()
 def analyse_scenarios(simulation_path: str, budget: float) -> str:
     """Prompt : analyser une simulation."""
-    return (f"Valide {simulation_path} avec check_simulation, calcule les indicateurs avec compute_metrics "
+    return (f"Valide {simulation_path} avec ana_check_simulation, calcule les indicateurs avec ana_compute_metrics "
             f"(budget annuel {budget} MAD, budget_basis adapté : 'sample' pour la mock, 'weighted' pour le réel), signale les petits groupes et les anomalies, puis résume. "
-            f"Ne recalcule aucun chiffre. N'appelle publish_metrics qu'après accord humain.")
+            f"Ne recalcule aucun chiffre. N'appelle ana_publish_metrics qu'après accord humain.")
 
 
 if __name__ == "__main__":

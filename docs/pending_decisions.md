@@ -92,6 +92,7 @@ Propriétaire : P1 = Personne 1, P2 = Personne 2, P1+P2 = décision commune.
 ### D18. Interface entre les quatre agents
 - **Proposition de P2 (4 déc.)** : relier les agents par MCP (serveur d'outils, comme dans le TP MCP du cours), avec un orchestrateur commun. Le cadre (LangGraph, CrewAI, AutoGen, MCP) et l'exigence d'agents à modèle de langage ne sont pas confirmés par le professeur.
 - **À décider** : accord de P1, répartition (P1 : Générateur-Population et Analyste ; P2 : Simulateur et Rédacteur), format des messages entre agents.
+- **Mise en œuvre côté P1 (6 déc., en attente de confirmation par P2)** : outils renommés avec les préfixes proposés (`pop_*` pour le Générateur, `ana_*` pour l'Analyste ; `sim_*` pour P2). Les outils qui écrivent (`ana_publish_metrics`, `pop_build_population`) exigent `confirmed=true` ET un `confirmation_token` émis après accord humain (module `src/agents/confirmation.py`, approbation hors modèle : `python -m src.agents.confirm approve ID`) ; le contrôle est dans l'outil, il tient donc aussi si l'orchestrateur de P2 appelle les outils directement par MCP. Nouvel outil `ana_read_run_metadata` : lecture seule, refuse tout run dont `reportable` n'est pas exactement `true`. Format des messages entre agents (`run_label`, `statut`, chemins) : proposé par P2, pas encore tranché.
 
 ### D11. Chocs et réponse de consommation
 - **À décider (P2)** : lois des chocs, corrélations, propension à consommer. À étiqueter comme hypothèses avec analyse de sensibilité.
@@ -146,3 +147,4 @@ Propriétaire : P1 = Personne 1, P2 = Personne 2, P1+P2 = décision commune.
 - 2026-11-26 : partie B écrite : `metrics.py`, `targeting.py`, `subgroups.py`, `export.py` avec leurs tests ; D17 décidée (P1).
 - 2026-11-29 : réponses aux questions Q1 à Q6 de Personne 2 ; `validate.py` exige `consumption_outcome` >= 0 et la formule de `disposable_resources` ; `requirements.txt` corrigé (Python 3.14.0).
 - 2026-12-04 : fichier de passation de P2 reçu : chiffres recoupés (consommation annuelle pondérée 548 755 682 373 MAD ; coût de fermeture de l'écart des `Pauvre` 1 339 631 718 MAD, soit 0,244 %) ; seuils HCP vérifiés par P2 ; S3 peut sous-dépenser ; D18 ouverte (MCP).
+- 2026-12-06 : D18 — préfixes `pop_`/`ana_`, jeton de confirmation dans les outils sensibles et `ana_read_run_metadata` codés côté P1 (à confirmer avec P2).

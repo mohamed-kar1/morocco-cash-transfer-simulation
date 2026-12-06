@@ -3,14 +3,19 @@
 Règles :
 - les chiffres viennent toujours du code testé, jamais du modèle ;
 - les chemins sont limités à data/ et outputs/ (liste blanche, exercice 5 du TP) ;
-- une écriture de résultats exige confirmed=True ET l'accord humain côté boucle (voir agent.py).
+- une écriture de résultats exige confirmed=True ET un jeton de confirmation humaine valide (confirmation.py) :
+  le contrôle est dans l'outil, donc il tient aussi quand l'outil est appelé directement par MCP.
+Les outils sont exposés par le serveur MCP avec le préfixe ana_ (voir mcp_server.py).
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
 import pandas as pd
 
+from src.agents import confirmation as cf
 from src.analysis import export as ex
 from src.population import build_population as bp
 
@@ -20,7 +25,6 @@ KEY_METRICS = [
     "coverage_eligible", "exclusion_error", "inclusion_error",
     "fiscal_cost_annual", "budget_utilization", "poverty_gap_reduction_per_mad",
 ]
-SENSITIVE_TOOLS = {"publish_metrics"}
 BUDGET_BASES = ("weighted", "sample")
 REAL_POP = "data/processed/population.csv"
 REAL_PW = "data/processed/person_weights.csv"
@@ -132,22 +136,30 @@ def compute_metrics(simulation_path: str, population_path: str = REAL_POP,
 def publish_metrics(simulation_path: str, population_path: str = REAL_POP,
                     person_weights_path: str | None = None,
                     annual_budget: float | None = None, budget_basis: str = "weighted",
-                    out_dir: str = "data/processed", confirmed: bool = False) -> dict:
-    """Écrit scenario_metrics.csv et group_impacts.csv. Exige une confirmation humaine."""
+                    out_dir: str = "data/processed", confirmed: bool = False,
+                    confirmation_token: str | None = None) -> dict:
+    """Écrit scenario_metrics.csv et group_impacts.csv. Exige confirmed=True ET un jeton de confirmation humaine."""
     bad = _check_basis(budget_basis)
     if bad:
         return bad
     if not confirmed:
         preview = compute_metrics(simulation_path, population_path, person_weights_path, annual_budget, budget_basis)
         return {"ok": False, "status": "needs_human_confirmation", "preview": preview,
-                "message": "Rien n'a été écrit. Relancer avec confirmed=true après accord humain."}
+                "message": "Rien n'a été écrit. Pour publier : confirmed=true ; un humain doit alors approuver."}
     out = safe_path(out_dir)
+    refusal = cf.require("ana_publish_metrics", publish_metrics, {
+        "simulation_path": simulation_path, "population_path": population_path,
+        "person_weights_path": person_weights_path, "annual_budget": annual_budget,
+        "budget_basis": budget_basis, "out_dir": out_dir}, confirmation_token)
+    if refusal:
+        return refusal
     sim, pop = _read(simulation_path), _read(population_path)
     pw = _person_weights(population_path, person_weights_path)
     try:
         scenario, groups = ex.build_outputs(sim, pop, pw, annual_budget, budget_basis)
     except ValueError as e:
         return {"ok": False, "error": str(e)}
+    cf.consume(confirmation_token)  # usage unique, juste avant l'écriture
     metadata = {"mode": "réel (agent Analyste, confirmé par un humain)", "annual_budget": annual_budget,
                 "budget_basis": budget_basis if annual_budget is not None else None,
                 "inputs": {"simulation_results": {"path": str(safe_path(simulation_path)),
@@ -161,3 +173,57 @@ def read_decisions(max_chars: int = 6000) -> dict:
     p = safe_path("docs/pending_decisions.md")
     text = p.read_text(encoding="utf-8")
     return {"ok": True, "truncated": len(text) > max_chars, "text": text[:max_chars]}
+
+
+# nom MCP -> fonction : le nœud gate du graphe en a besoin pour émettre le jeton après l'accord humain
+SENSITIVE_TOOLS = {"ana_publish_metrics": publish_metrics}
+
+RUN_METADATA_FIELDS = ("schema_version", "created_utc", "mode", "reportable", "target", "n_months", "n_replications",
+                       "base_seed", "replication_seeds", "annual_budget_mad", "budget_basis",
+                       "transfer_consumption_share")
+BUDGET_ACCOUNT_FIELDS = ("annual_budget", "intended_total", "paid_total", "unmet_allocation", "budget_utilization",
+                         "scale_factor", "scaled", "rule", "basis")
+
+
+def _scenario_account(scenario: dict | None) -> dict:
+    """Compte budgétaire d'un scénario (None pour S0) + budget non dépensé et bénéficiaires, lus dans les diagnostics."""
+    scenario = scenario or {}
+    acc, diag = scenario.get("budget_account"), scenario.get("diagnostics") or {}
+    out = {f: acc.get(f) for f in BUDGET_ACCOUNT_FIELDS if f in acc} if acc else {}
+    out["unused_budget"] = diag.get("unused_budget")
+    out["n_recipients"] = diag.get("n_recipients")
+    return out
+
+
+def read_run_metadata(path: str, population_path: str = REAL_POP) -> dict:
+    """Lit run_metadata.json de la Personne 2 (lecture seule). REFUSE tout run dont reportable n'est pas exactement
+    true : un run de développement n'est jamais une source de résultats. Renvoie budget, graines, comptes
+    budgétaires par scénario, et compare le sha256 de la population du run à celle présente ici."""
+    p = safe_path(path)
+    if not p.exists():
+        return {"ok": False, "error": f"Fichier introuvable : {p.as_posix()}"}
+    try:
+        meta = json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        return {"ok": False, "error": f"JSON invalide dans {p.as_posix()} : {e}"}
+    if not isinstance(meta, dict) or "reportable" not in meta:
+        return {"ok": False, "error": "Champ 'reportable' absent : run refusé par prudence."}
+    if meta["reportable"] is not True:
+        return {"ok": False, "status": "not_reportable", "mode": meta.get("mode"), "warning": meta.get("warning"),
+                "error": "Run non reportable (reportable != true) : aucun chiffre de ce run ne doit être cité comme résultat. "
+                         "ana_compute_metrics et ana_check_simulation restent utilisables pour tester la chaîne."}
+    out = {k: meta.get(k) for k in RUN_METADATA_FIELDS if k in meta}
+    out["config_status"] = {k: (v or {}).get("status") for k, v in (meta.get("configs") or {}).items()}
+    out["budget_accounts"] = {run_id: {sc: _scenario_account(v) for sc, v in (run.get("scenarios") or {}).items()}
+                              for run_id, run in (meta.get("runs") or {}).items()}
+    out["validation_passed"] = (meta.get("validation") or {}).get("passed_for_every_replication")
+    expected = (meta.get("population") or {}).get("sha256")
+    pop_file = safe_path(population_path)
+    local = hashlib.sha256(pop_file.read_bytes()).hexdigest() if pop_file.exists() else None
+    out["population_sha256_run"], out["population_sha256_local"] = expected, local
+    out["population_matches_local"] = None if (expected is None or local is None) else expected == local
+    out["warnings"] = [] if out["population_matches_local"] is not False else [
+        "La population du run n'a pas le même sha256 que le fichier local : ne pas analyser avant d'avoir aligné les versions."]
+    out["warnings"] += [f"configs.{k}.status = {v}" for k, v in out["config_status"].items() if v and v != "validated"]
+    out["ok"] = True
+    return out

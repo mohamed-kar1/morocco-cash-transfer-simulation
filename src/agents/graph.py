@@ -4,8 +4,9 @@
 
 - agent : le modèle (liaison aux outils MCP) décide du prochain appel ou conclut ;
 - gate  : point de VALIDATION HUMAINE. Pour un outil sensible avec confirmed=true, le graphe s'interrompt
-          (interrupt) et attend la décision d'un humain. Un refus remet confirmed=false : l'accord ne vient
-          jamais du modèle ;
+          (interrupt) et attend la décision d'un humain. Un refus remet confirmed=false ; un accord émet un jeton de
+          confirmation (confirmation.py) injecté dans les arguments. Tout jeton fourni par le modèle est supprimé :
+          l'accord ne vient jamais du modèle. L'outil vérifie lui-même le jeton (valable aussi hors de ce graphe) ;
 - tools : exécute les outils via MCP ; une erreur revient au modèle sous forme de texte.
 Les chiffres viennent des outils (code testé), jamais du modèle.
 """
@@ -23,6 +24,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.types import Command, interrupt
 
+from src.agents import confirmation as cf
 from src.agents.core import SENSITIVE_TOOLS
 from src.agents.journal import log_event
 
@@ -32,7 +34,7 @@ SYSTEM_PROMPT = (
     "Tu es l'agent Analyste-Impact-Distributionnel. Tu pilotes des outils MCP. "
     "Tu ne calcules ni ne devines jamais un chiffre : tu cites uniquement les valeurs renvoyées par les outils. "
     "Valide toujours les entrées avant de calculer. Signale les groupes à effectif faible et les anomalies. "
-    "publish_metrics n'écrit rien sans accord humain : mets confirmed=true seulement si l'utilisateur veut publier."
+    "ana_publish_metrics n'écrit rien sans accord humain : mets confirmed=true seulement si l'utilisateur veut publier, et n'invente jamais de confirmation_token."
 )
 
 
@@ -62,11 +64,19 @@ def build_graph(llm, tools, checkpointer=None, system_prompt: str = SYSTEM_PROMP
         last: AIMessage = state["messages"][-1]
         calls, changed = [], False
         for tc in last.tool_calls:
-            if tc["name"] in sensitive_tools and tc["args"].get("confirmed"):
-                approved = bool(interrupt({"tool": tc["name"], "args": tc["args"]}))
-                log_event("human_approval", tc["name"], tc["args"], status="approved" if approved else "denied", agent=agent_name)
-                if not approved:
-                    tc = {**tc, "args": {**tc["args"], "confirmed": False}}
+            if tc["name"] in sensitive_tools:
+                args = {k: v for k, v in tc["args"].items() if k != "confirmation_token"}  # jamais de jeton venant du modèle
+                if args.get("confirmed"):
+                    approved = bool(interrupt({"tool": tc["name"], "args": args}))
+                    log_event("human_approval", tc["name"], args, status="approved" if approved else "denied", agent=agent_name)
+                    if approved:
+                        fn = sensitive_tools[tc["name"]] if isinstance(sensitive_tools, dict) else None
+                        if fn is not None:
+                            args["confirmation_token"] = cf.issue(tc["name"], fn, args, by=f"graph:{agent_name}")
+                    else:
+                        args["confirmed"] = False
+                if args != tc["args"]:
+                    tc = {**tc, "args": args}
                     changed = True
             calls.append(tc)
         if not changed:
