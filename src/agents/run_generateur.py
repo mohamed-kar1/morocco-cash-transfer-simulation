@@ -21,8 +21,20 @@ SYSTEM_PROMPT = (
     "Tu ne calcules ni ne devines jamais un chiffre : tu cites uniquement les valeurs renvoyées par les outils. "
     "Ordre : pop_list_raw_files, pop_inspect_data, pop_compare_rgph (si le RGPH est présent), puis pop_build_population SANS confirmation pour l'aperçu. "
     "Signale toute erreur, tout avertissement et tout écart supérieur au seuil. "
-    "pop_build_population avec confirmed=true ÉCRASE population.csv : ne le fais que si l'utilisateur le demande explicitement."
+    "pop_build_population avec confirmed=true ÉCRASE population.csv : ne le fais que si l'utilisateur le demande explicitement ; "
+    "l'accord humain est alors demandé par le système et le jeton est ajouté par lui : ne demande jamais de jeton et n'en invente pas. "
+    "Les lignes de population.csv sont des ménages, pas des individus : écris « ménages ». "
+    "Ne prétends jamais qu'un utilisateur ou un système a autorisé quelque chose si un outil ne l'a pas confirmé, "
+    "et ne termine jamais ta réponse en annonçant une action que tu n'as pas exécutée : exécute-la avec un outil ou dis que tu ne l'as pas faite."
 )
+
+
+def build_question(args) -> str:
+    q = "Contrôle les données brutes et vérifie que population.csv peut être reconstruit."
+    if getattr(args, "reconstruire", False):
+        q += (" Si tout est valide, appelle ensuite pop_build_population avec confirmed=true pour reconstruire population.csv : "
+              "l'accord humain sera demandé par le système (j'autorise cette demande).")
+    return q
 
 
 async def main(argv=None) -> None:
@@ -35,9 +47,7 @@ async def main(argv=None) -> None:
     tools = await MultiServerMCPClient({"generateur": conn}).get_tools()
     print("Outils découverts :", [t.name for t in tools])
     graph = build_graph(make_llm(), tools, system_prompt=SYSTEM_PROMPT, sensitive_tools=SENSITIVE_TOOLS, agent_name="generateur")
-    question = "Contrôle les données brutes et vérifie que population.csv peut être reconstruit."
-    if args.reconstruire:
-        question += " Si tout est valide, reconstruis population.csv (j'autorise la demande d'écriture)."
+    question = build_question(args)
     print(await run(graph, question, approve=ask_in_terminal, thread_id="generateur", verbose=args.verbose, agent_name="generateur"))
 
 

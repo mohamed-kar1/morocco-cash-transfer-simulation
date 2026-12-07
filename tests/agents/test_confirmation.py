@@ -127,3 +127,11 @@ def test_le_graphe_supprime_le_jeton_du_modele_et_emet_le_sien(proj, monkeypatch
 def test_apercu_confirmed_false_n_ecrit_rien_et_ne_cree_pas_de_demande(proj):
     assert _publish(confirmed=False)["status"] == "needs_human_confirmation" and not _written()
     assert cf._load() == {}
+
+
+def test_identifiants_toujours_utilisables_en_ligne_de_commande(proj):
+    """Régression : un identifiant commençant par « - » était pris pour une option par `confirm approve ID`."""
+    import re
+
+    ids = [cf.request("ana_publish_metrics", core.publish_metrics, {**ARGS, "out_dir": f"data/mock/d{i}"}) for i in range(300)]
+    assert all(re.fullmatch(r"[0-9a-f]{20}", i) for i in ids) and len(set(ids)) == 300

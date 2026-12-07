@@ -87,7 +87,7 @@ def request(tool: str, fn: Callable, args: dict) -> str:
     for tid, e in data.items():
         if e["tool"] == tool and e["args_hash"] == h and e["status"] == "pending" and e["expires_at"] > now:
             return tid
-    tid = secrets.token_urlsafe(12)
+    tid = secrets.token_hex(10)  # hexadécimal : ne commence jamais par « - » (argparse le prendrait pour une option)
     data[tid] = {"tool": tool, "args_hash": h, "args": canonical_args(fn, args), "status": "pending",
                  "created_at": now, "expires_at": now + TTL_SECONDS}
     _save(data)
